@@ -1,0 +1,66 @@
+# Everpair
+
+A private shared space for couples: keep track of what each of you loves, get surprise ideas that fit your partner, plan dates, and keep a shared journal of memories. Built Persian-first (RTL, Jalali calendar) as a fast, installable PWA.
+
+## Run it
+
+```bash
+cp .env.example .env   # optional, defaults work locally
+docker compose up -d --build
+```
+
+Then open **http://localhost:8080**. Sign up, then send the invite link (or 6-character code) to your partner.
+
+| Service | Image | Role |
+|---|---|---|
+| `web` | nginx + static Svelte build | Serves the app, gzip, caching, proxies `/api` |
+| `api` | Go (~19 MB image) | JSON API, auth, uploads, suggestion engine |
+| `db`  | PostgreSQL 17 | All data (migrations run automatically on start) |
+
+Data lives in the `pgdata` and `uploads` Docker volumes.
+
+## Develop locally
+
+```bash
+docker run -d --name everpair-devdb -e POSTGRES_USER=everpair -e POSTGRES_PASSWORD=everpair -e POSTGRES_DB=everpair -p 55432:5432 postgres:17-alpine
+cd backend && DATABASE_URL="postgres://everpair:everpair@localhost:55432/everpair?sslmode=disable" go run ./cmd/server
+cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /api to :8081
+```
+
+## Stack and why
+
+- **Backend: Go 1.23**, standard-library router, `pgx` connection pool, bcrypt. No framework; a single binary that starts in milliseconds.
+- **Frontend: Svelte 5 + Vite.** Svelte compiles to plain JS with no virtual DOM. The whole app is about 63 KB of gzipped JS plus 9 KB of CSS. Vazirmatn is self-hosted, so it doesn't depend on Google Fonts (which can be unreliable in Iran).
+- **Icons: Phosphor, duotone weight** (MIT), imported per icon so only the ~40 used icons ship.
+- **PostgreSQL**: the data is relational (couples, owners, visibility), so SQL fits better than NoSQL.
+
+## What's built (MVP from the proposal)
+
+| Proposal module | In the app |
+|---|---|
+| Sign-up and partner invite | Invite link or code. You can start solo; your data moves with you when you join. |
+| Interests library | 13 categories with photo, note, priority, price and buy link. Each item is **shared** or **private**. |
+| Surprise assistant | Ranks your partner's shared wishes plus **your private clues about them**, filtered by budget, with reasons. Also suggests shared experiences and small gestures. "Gifted" marks are private. |
+| Date planner | 37 curated ideas ranked for variety (penalizes recently repeated kinds), by interests, ratings, energy level and budget. Plans can be **secret**: your partner sees only "a surprise is coming" and the date. |
+| Memory journal | Photos (resized on the device), story, place, cost. **Each partner rates separately** and says whether they'd do it again; that feeds back into suggestions. Timeline and gallery views. |
+| Occasions | Birthdays, anniversary and custom dates. Yearly dates repeat on the **Jalali** calendar. Home shows a countdown and offers surprise ideas. |
+| Games | "How well do you know me?" (asynchronous, scored), agreed rewards, and offline pass-and-play cards. |
+| Deep questions | 9 categories, about 50 questions. You can skip any question, save favorites, or stop the session. |
+| Themes and privacy | 5 couple themes (including dark), data export, unlink, and account deletion. |
+
+Phase 2/3 modules (mood tracker, habits, media library, social gallery, cycle tracking) are not built yet. The schema and suggestion engine are designed so they can be added.
+
+## Privacy model
+
+- Every query is scoped to the user's couple. Visibility is enforced on the server, never only in the UI.
+- Interests have an `owner` and a `subject`. Notes you write about your partner are always private to you.
+- Uploaded photos are served only to members of the couple they belong to.
+- Sessions use an httpOnly, SameSite cookie. State-changing requests require a custom header (CSRF guard). Login and signup are rate-limited.
+
+## Layout
+
+```
+backend/   Go API (cmd/server, internal/api, internal/db/migrations)
+frontend/  Svelte app (src/routes, src/components, src/lib), nginx.conf
+docker-compose.yml
+```

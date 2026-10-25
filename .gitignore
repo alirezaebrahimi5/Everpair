@@ -1,0 +1,7 @@
+.env
+node_modules/
+frontend/dist/
+backend/data/
+*.log
+.DS_Store
+.claude/
