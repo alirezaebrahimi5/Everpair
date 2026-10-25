@@ -6,7 +6,8 @@
   import PhotoPicker from './PhotoPicker.svelte';
   import Hearts from './Hearts.svelte';
   import { api } from '../lib/api.js';
-  import { toast, toastError, invalidate, navigate } from '../lib/state.svelte.js';
+  import ProBadge from './ProBadge.svelte';
+  import { toast, toastError, invalidate, navigate, isPro } from '../lib/state.svelte.js';
   import { kinds, againOptions } from '../lib/constants.js';
   import { todayIso } from '../lib/jalali.js';
   import { latinDigits } from '../lib/format.js';
@@ -67,7 +68,10 @@
 
 <Sheet bind:open title={memory ? 'ویرایش خاطره' : 'ثبت خاطره'}>
   <div class="stack">
-    <PhotoPicker bind:ids={photos} label={memory ? 'عکس بیشتر' : 'عکس‌ها'} />
+    <PhotoPicker bind:ids={photos} label={memory ? 'عکس بیشتر' : 'عکس‌ها'} max={isPro() ? 30 : Math.max(0, 3 - (memory?.photos?.length ?? 0))} />
+    {#if !isPro()}
+      <p class="tiny muted row" style="gap: 6px">تا ۳ عکس برای هر خاطره؛ تا ۳۰ عکس با <ProBadge feature="photos" button /></p>
+    {/if}
     <label class="field">
       <span>عنوانش چه باشد؟</span>
       <input class="input" bind:value={title} placeholder="مثلاً اولین سفالگری ما" maxlength="120" />

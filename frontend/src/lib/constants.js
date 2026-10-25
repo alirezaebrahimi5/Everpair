@@ -103,3 +103,15 @@ export const moodTags = [
   { key: 'period', label: 'دوره ماهانه', icon: 'drop' },
 ];
 export const moodTagBy = Object.fromEntries(moodTags.map((t) => [t.key, t]));
+
+// What Everpair Pro adds; shown on the upgrade sheet. `feature` matches the server's pro_required code.
+export const proFeatures = [
+  { feature: 'assistant', icon: 'sparkle', title: 'دستیار کامل روزانه', text: 'سه جمله برای پارتنرت، ایده هدیه، دیت متناسب با حال هر دو، کار کوچک و مرور خاطره‌ها' },
+  { feature: 'surprise', icon: 'gift', title: 'دستیار سورپرایز کامل', text: 'همه ایده‌های هدیه، تجربه‌های مشترک و کارهای کوچک، با فیلتر بودجه' },
+  { feature: 'history', icon: 'clock-counter-clockwise', title: 'تاریخچه دیت‌ها و سورپرایزها', text: 'آمار، خط زمانی دیت‌ها و سورپرایزهایی که برای هم داشتید' },
+  { feature: 'moods', icon: 'chart-line', title: 'روند حال ۳۰ روزه', text: 'نمودار حال هر دو نفر در یک ماه اخیر' },
+  { feature: 'questions', icon: 'chats-circle', title: 'همه گفت‌وگوهای عمیق', text: 'ارزش‌ها، آینده، پول، نیازهای عاطفی و بیشتر' },
+  { feature: 'cards', icon: 'cards-three', title: 'همه کارت‌های دونفره', text: 'کارت‌های چالش و «این یا آن» برای دیت‌های خانگی' },
+  { feature: 'photos', icon: 'images', title: 'عکس بیشتر برای هر خاطره', text: 'تا ۳۰ عکس به‌جای ۳ عکس' },
+  { feature: 'themes', icon: 'palette', title: 'همه تم‌ها', text: 'مریم‌گلی، اسطوخودوس، شنی و تم شب' },
+];

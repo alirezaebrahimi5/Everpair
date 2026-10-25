@@ -2,6 +2,7 @@
   import { session, route, loadSession, navigate, match } from './lib/state.svelte.js';
   import TabBar from './components/TabBar.svelte';
   import Overlays from './components/Overlays.svelte';
+  import Paywall from './components/Paywall.svelte';
   import Logo from './components/Logo.svelte';
 
   import Welcome from './routes/Welcome.svelte';
@@ -70,6 +71,7 @@
     <current.component params={current.params} />
   {/key}
   {#if current.tabs}<TabBar />{/if}
+  <Paywall />
 {/if}
 
 <Overlays />

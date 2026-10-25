@@ -27,12 +27,14 @@ func (s *Server) questionCategories(w http.ResponseWriter, r *http.Request, u *U
 	}
 	type cat struct {
 		QuestionCategory
-		Total     int `json:"total"`
-		Discussed int `json:"discussed"`
+		Total     int  `json:"total"`
+		Discussed int  `json:"discussed"`
+		Locked    bool `json:"locked"`
 	}
+	pro := s.isPro(r.Context(), u)
 	out := make([]cat, 0, len(questionCategories))
 	for _, c := range questionCategories {
-		item := cat{QuestionCategory: c}
+		item := cat{QuestionCategory: c, Locked: !pro && c.Depth > 1}
 		for _, q := range questions {
 			if q.Category == c.Key {
 				item.Total++
@@ -51,6 +53,16 @@ func (s *Server) questionCategories(w http.ResponseWriter, r *http.Request, u *U
 func (s *Server) nextQuestion(w http.ResponseWriter, r *http.Request, u *User) {
 	cat := r.URL.Query().Get("cat")
 	exclude := r.URL.Query().Get("exclude")
+	// Free plan gets the light categories; deeper ones are Pro.
+	free := map[string]bool{}
+	for _, c := range questionCategories {
+		free[c.Key] = c.Depth == 1
+	}
+	pro := s.isPro(r.Context(), u)
+	if cat != "" && !free[cat] && !pro {
+		fail(w, proRequired("questions"))
+		return
+	}
 	rows, err := s.db.Query(r.Context(), `SELECT question_id FROM question_log WHERE couple_id=$1`, u.CoupleID)
 	if err != nil {
 		fail(w, err)
@@ -67,7 +79,7 @@ func (s *Server) nextQuestion(w http.ResponseWriter, r *http.Request, u *User) {
 	}
 	var fresh, pool []Question
 	for _, q := range questions {
-		if cat != "" && q.Category != cat {
+		if (cat != "" && q.Category != cat) || (!pro && !free[q.Category]) {
 			continue
 		}
 		if q.ID != exclude {

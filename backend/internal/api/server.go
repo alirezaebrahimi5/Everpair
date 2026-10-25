@@ -20,6 +20,7 @@ import (
 type Config struct {
 	UploadDir    string
 	CookieSecure bool
+	BillingMode  string // "mock" completes checkout instantly without charging
 }
 
 type Server struct {
@@ -93,6 +94,10 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("POST /api/assistant/feedback", a(s.assistantFeedback))
 	mux.Handle("GET /api/history", a(s.history))
 
+	mux.Handle("GET /api/billing", a(s.billing))
+	mux.Handle("POST /api/billing/checkout", a(s.checkout))
+	mux.Handle("POST /api/billing/cancel", a(s.cancelRenewal))
+
 	mux.Handle("GET /api/questions/categories", a(s.questionCategories))
 	mux.Handle("GET /api/questions/next", a(s.nextQuestion))
 	mux.Handle("GET /api/questions/favorites", a(s.favoriteQuestions))
@@ -140,13 +145,19 @@ func csrfGuard(next http.Handler) http.Handler {
 type apiError struct {
 	status int
 	msg    string
+	code   string
 }
 
 func (e *apiError) Error() string { return e.msg }
 
-func badRequest(msg string) error { return &apiError{http.StatusBadRequest, msg} }
-func notFound() error             { return &apiError{http.StatusNotFound, "پیدا نشد"} }
-func forbidden(msg string) error  { return &apiError{http.StatusForbidden, msg} }
+func badRequest(msg string) error { return &apiError{status: http.StatusBadRequest, msg: msg} }
+func notFound() error             { return &apiError{status: http.StatusNotFound, msg: "پیدا نشد"} }
+func forbidden(msg string) error  { return &apiError{status: http.StatusForbidden, msg: msg} }
+
+// proRequired tells the client to show the upgrade sheet; feature names the locked feature.
+func proRequired(feature string) error {
+	return &apiError{status: http.StatusPaymentRequired, msg: "این بخش مخصوص Everpair پرو است", code: "pro_required:" + feature}
+}
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -163,6 +174,8 @@ func writeErr(w http.ResponseWriter, status int, msg string) {
 func fail(w http.ResponseWriter, err error) {
 	var ae *apiError
 	switch {
+	case errors.As(err, &ae) && ae.code != "":
+		writeJSON(w, ae.status, map[string]string{"error": ae.msg, "code": ae.code})
 	case errors.As(err, &ae):
 		writeErr(w, ae.status, ae.msg)
 	case errors.Is(err, pgx.ErrNoRows):

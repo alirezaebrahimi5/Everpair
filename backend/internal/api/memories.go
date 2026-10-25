@@ -8,6 +8,9 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// Free plan keeps up to this many photos per memory; Pro allows up to 30.
+const freePhotosPerMemory = 3
+
 type Reaction struct {
 	UserID string `json:"user_id"`
 	Rating int    `json:"rating"`
@@ -143,9 +146,12 @@ func (s *Server) attachPhotos(ctx context.Context, tx pgx.Tx, u *User, memoryID 
 	if len(ids) > 30 {
 		return badRequest("حداکثر ۳۰ عکس برای هر خاطره")
 	}
-	var start int
-	if err := tx.QueryRow(ctx, `SELECT COALESCE(max(position)+1, 0) FROM memory_photos WHERE memory_id=$1`, memoryID).Scan(&start); err != nil {
+	var start, count int
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(max(position)+1, 0), count(*) FROM memory_photos WHERE memory_id=$1`, memoryID).Scan(&start, &count); err != nil {
 		return err
+	}
+	if count+len(ids) > freePhotosPerMemory && !s.isPro(ctx, u) {
+		return proRequired("photos")
 	}
 	for i, id := range ids {
 		tag, err := tx.Exec(ctx, `INSERT INTO memory_photos(memory_id, upload_id, position)

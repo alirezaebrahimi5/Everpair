@@ -77,6 +77,28 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 
 Remaining phase 2/3 modules (shared habits, media library, social gallery, cycle tracking) are not built yet. The schema and suggestion engine are designed so they can be added.
 
+## Everpair Pro
+
+One subscription per couple: whichever partner buys it, both get Pro.
+
+| | Free | Pro |
+|---|---|---|
+| Interests, memories, occasions, plans, mood check-in | Yes | Yes |
+| Daily assistant | Check-in, partner's mood, one sentence, events, tip | Everything: three sentences, gift, date, gesture, throwback |
+| Surprise assistant | Best match of each kind | Full lists |
+| Dates and surprises history | No | Yes |
+| Mood chart | 7 days | 30 days |
+| Deep questions | Light categories | All 9 categories |
+| Two-player cards | Truth deck | All decks |
+| Photos per memory | 3 | 30 |
+| Themes | Rose | All 5 |
+
+Plans: monthly 149,000 toman, yearly 990,000 toman (about 45% cheaper).
+
+Limits are enforced by the API: a locked request returns HTTP 402 with `code: "pro_required:<feature>"`, and the app opens the upgrade sheet for that feature.
+
+**Payments are mocked in this version.** With `BILLING_MODE=mock` (the default), tapping pay completes instantly, records a `MOCK-…` receipt and extends Pro. No money moves and no card details are asked for. A real gateway (for example ZarinPal) would replace the `checkout` handler in `backend/internal/api/billing.go`. The demo couple starts on the free plan, so you can try the purchase flow.
+
 ## Privacy model
 
 - Calendar days follow Tehran time on both server and client (`APP_TZ` changes the server side).

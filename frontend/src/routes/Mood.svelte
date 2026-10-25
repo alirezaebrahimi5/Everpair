@@ -3,7 +3,8 @@
   import IconTile from '../components/IconTile.svelte';
   import MoodCheckin from '../components/MoodCheckin.svelte';
   import Empty from '../components/Empty.svelte';
-  import { session, query, back } from '../lib/state.svelte.js';
+  import ProBadge from '../components/ProBadge.svelte';
+  import { session, query, back, openPaywall } from '../lib/state.svelte.js';
   import { moodBy, moodTagBy, energies } from '../lib/constants.js';
   import { jDate, fa } from '../lib/format.js';
   import { isoToJalali } from '../lib/jalali.js';
@@ -87,6 +88,9 @@
             </div>
           {/each}
         </div>
+        {#if data.data.limited}
+          <button class="limit tiny" onclick={() => openPaywall('moods')}>نمایش هفت روز اخیر؛ روند ۳۰ روزه <ProBadge /></button>
+        {/if}
         <div class="legend tiny">
           <span><i class="me"></i> تو</span>
           {#if session.partner}<span><i class="partner"></i> {session.partner.name}</span>{/if}
@@ -132,6 +136,7 @@
   i.me { background: var(--brand); }
   i.partner { background: var(--brand-tint); }
   .dn { font-size: 10px; color: var(--muted); }
+  .limit { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 0; font-family: inherit; }
   .legend { display: flex; gap: 14px; color: var(--ink-2); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; margin-inline-end: 4px; }
   .tags { gap: 4px; margin: 2px 0; }

@@ -6,7 +6,8 @@
   import MoodCheckin from './MoodCheckin.svelte';
   import PlanForm from './PlanForm.svelte';
   import { api, fileUrl } from '../lib/api.js';
-  import { session, query, toast } from '../lib/state.svelte.js';
+  import ProBadge from './ProBadge.svelte';
+  import { session, query, toast, openPaywall } from '../lib/state.svelte.js';
   import { moods } from '../lib/constants.js';
 
   const brief = query('/assistant/today');
@@ -85,9 +86,20 @@
           <button class="btn sm glass" onclick={() => copy(opt)}><Icon name="copy" size={16} /> کپی</button>
           {#if c.options.length > 1}
             <button class="btn sm glass" onclick={() => msgIdx++} aria-label="جمله دیگر"><Icon name="refresh" size={16} /></button>
+          {:else if c.locked}
+            <button class="btn sm glass" onclick={() => openPaywall('assistant')} aria-label="جمله‌های بیشتر با پرو"><Icon name="crown-simple" size={16} /> بیشتر</button>
           {/if}
         </div>
       </article>
+    {:else if c.type === 'locked'}
+      <button class="card locked fade-in" onclick={() => openPaywall('assistant')}>
+        <IconTile icon={c.icon} tone={c.tone} size={48} />
+        <span class="grow stack-s">
+          <span class="row" style="gap: 8px"><b>{c.title}</b><ProBadge /></span>
+          <span class="small ink-2">{c.text}</span>
+          <span class="btn sm unlock"><Icon name="crown-simple" size={15} weight="fill" /> باز کردن با پرو</span>
+        </span>
+      </button>
     {:else}
       <article class="card item fade-in {c.type}">
         {#if c.type === 'gift' && c.data?.image_id}
@@ -138,5 +150,7 @@
   .reason { align-self: flex-start; }
   .quote { display: flex; gap: 6px; color: var(--ink-2); border-inline-start: 3px solid var(--brand-soft); padding-inline-start: 8px; }
   .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .locked { display: flex; gap: 12px; align-items: flex-start; text-align: start; width: 100%; cursor: pointer; border: 1.5px dashed color-mix(in srgb, #b48a1c 45%, transparent); background: color-mix(in srgb, #b48a1c 6%, var(--surface)); }
+  .unlock { align-self: flex-start; background: #b48a1c; color: #fff; }
   .item.partner_mood { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #4a7fc0 10%, var(--surface))); }
 </style>

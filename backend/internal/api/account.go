@@ -18,6 +18,7 @@ type Couple struct {
 	Anniversary Date      `json:"anniversary"`
 	Theme       string    `json:"theme"`
 	CreatedAt   time.Time `json:"created_at"`
+	Pro         ProStatus `json:"pro"`
 }
 
 type meResponse struct {
@@ -53,12 +54,14 @@ func (s *Server) writeMe(w http.ResponseWriter, r *http.Request, userID string) 
 		return
 	}
 	c := &res.Couple
-	err = s.db.QueryRow(ctx, `SELECT id, invite_code, anniversary, theme, created_at FROM couples WHERE id=$1`, u.CoupleID).
-		Scan(&c.ID, &c.InviteCode, &c.Anniversary, &c.Theme, &c.CreatedAt)
+	err = s.db.QueryRow(ctx, `SELECT id, invite_code, anniversary, theme, created_at, pro_until, pro_plan, auto_renew
+		FROM couples WHERE id=$1`, u.CoupleID).
+		Scan(&c.ID, &c.InviteCode, &c.Anniversary, &c.Theme, &c.CreatedAt, &c.Pro.Until, &c.Pro.Plan, &c.Pro.AutoRenew)
 	if err != nil {
 		fail(w, err)
 		return
 	}
+	c.Pro.Active = c.Pro.Until != nil && c.Pro.Until.After(time.Now())
 	if res.Partner, err = s.partnerOf(ctx, u); err != nil {
 		fail(w, err)
 		return
@@ -130,6 +133,10 @@ func (s *Server) updateCouple(w http.ResponseWriter, r *http.Request, u *User) {
 	if in.Theme != nil {
 		if !oneOf(*in.Theme, themes...) {
 			fail(w, badRequest("تم نامعتبر است"))
+			return
+		}
+		if *in.Theme != "rose" && !s.isPro(ctx, u) {
+			fail(w, proRequired("themes"))
 			return
 		}
 		if _, err := s.db.Exec(ctx, `UPDATE couples SET theme=$1 WHERE id=$2`, *in.Theme, u.CoupleID); err != nil {

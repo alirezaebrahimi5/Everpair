@@ -11,6 +11,7 @@
   import { occasionKindBy } from '../lib/constants.js';
   import IconTile from '../components/IconTile.svelte';
   import AssistantFeed from '../components/AssistantFeed.svelte';
+  import ProBadge from '../components/ProBadge.svelte';
 
   const occasions = query('/occasions');
   const plans = query('/plans');
@@ -27,7 +28,7 @@
 <div class="page stack">
   <header class="between">
     <div>
-      <p class="muted small">{greeting()}</p>
+      <p class="muted small row" style="gap: 6px">{greeting()} {#if session.couple?.pro?.active}<ProBadge />{/if}</p>
       <h1>{session.me.name}{session.partner ? ` و ${session.partner.name}` : ''}</h1>
     </div>
     <a href="/settings" class="pair" aria-label="تنظیمات و پروفایل">

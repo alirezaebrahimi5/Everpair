@@ -51,6 +51,7 @@ func main() {
 		Handler: api.New(pool, api.Config{
 			UploadDir:    uploadDir,
 			CookieSecure: os.Getenv("COOKIE_SECURE") == "true",
+			BillingMode:  env("BILLING_MODE", "mock"),
 		}).Routes(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

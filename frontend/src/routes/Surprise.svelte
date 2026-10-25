@@ -7,7 +7,7 @@
   import InterestForm from '../components/InterestForm.svelte';
   import Empty from '../components/Empty.svelte';
   import { api, fileUrl } from '../lib/api.js';
-  import { session, query, back, invalidate, toast, toastError } from '../lib/state.svelte.js';
+  import { session, query, back, invalidate, toast, toastError, openPaywall } from '../lib/state.svelte.js';
   import { categoryBy, occasionKindBy } from '../lib/constants.js';
   import { toman, relDays } from '../lib/format.js';
   import { upcoming } from '../lib/occasions.js';
@@ -128,6 +128,16 @@
           </section>
         {/if}
       {/if}
+      {#if res.data?.locked}
+        <button class="card upsell" onclick={() => openPaywall('surprise')}>
+          <IconTile icon="crown-simple" tone="butter" size={48} />
+          <span class="grow">
+            <b>همه ایده‌های سورپرایز با پرو</b>
+            <span class="small ink-2" style="display:block">فهرست کامل هدیه‌ها، تجربه‌های مشترک و کارهای کوچک برای {session.partner?.name}.</span>
+          </span>
+          <Icon name="forward" size={20} />
+        </button>
+      {/if}
       <p class="muted tiny center">پیشنهادها فقط از اطلاعاتی ساخته می‌شوند که شما دو نفر ثبت کرده‌اید.</p>
     </div>
   {/if}
@@ -138,6 +148,7 @@
 
 <style>
   .occasion { display: flex; gap: 12px; align-items: center; }
+  .upsell { display: flex; gap: 12px; align-items: center; text-align: start; width: 100%; cursor: pointer; border: 1.5px dashed color-mix(in srgb, #b48a1c 45%, transparent); }
   .gift { display: flex; gap: 12px; align-items: flex-start; }
   .g-thumb { width: 72px; height: 72px; flex: none; border-radius: 14px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
   .g-thumb img { width: 100%; height: 100%; object-fit: cover; }

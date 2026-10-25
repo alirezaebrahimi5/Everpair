@@ -5,9 +5,12 @@
   import InviteCard from '../components/InviteCard.svelte';
   import Sheet from '../components/Sheet.svelte';
   import Logo from '../components/Logo.svelte';
+  import IconTile from '../components/IconTile.svelte';
+  import ProBadge from '../components/ProBadge.svelte';
   import { api } from '../lib/api.js';
-  import { session, setSession, back, navigate, clearCache, confirmDialog, toast, toastError, applyTheme } from '../lib/state.svelte.js';
+  import { session, setSession, back, navigate, clearCache, confirmDialog, toast, toastError, applyTheme, query, invalidate, isPro, openPaywall } from '../lib/state.svelte.js';
   import { avatars, themes } from '../lib/constants.js';
+  import { jDate, toman } from '../lib/format.js';
 
   let name = $state(session.me.name);
   let avatar = $state(session.me.avatar);
@@ -34,9 +37,32 @@
   });
 
   async function setTheme(t) {
+    if (t !== 'rose' && !isPro()) return openPaywall('themes');
     applyTheme(t);
     try {
       setSession(await api.patch('/couple', { theme: t }));
+    } catch (e) {
+      applyTheme(session.couple.theme);
+      toastError(e);
+    }
+  }
+
+  const billing = query('/billing');
+  const pro = $derived(session.couple?.pro);
+  const planTitle = (id) => (id === 'yearly' ? 'سالانه' : id === 'monthly' ? 'ماهانه' : id);
+
+  async function cancelRenewal() {
+    const ok = await confirmDialog({
+      title: 'تمدید خودکار لغو شود؟',
+      body: `پرو تا ${jDate(pro.until.slice(0, 10))} فعال می‌ماند و بعد از آن تمدید نمی‌شود.`,
+      confirm: 'لغو تمدید',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      setSession(await api.post('/billing/cancel'));
+      invalidate('/billing');
+      toast('تمدید خودکار لغو شد');
     } catch (e) {
       toastError(e);
     }
@@ -122,13 +148,62 @@
       <DateField bind:value={anniversary} label="تاریخ آشنایی یا شروع رابطه" hint="برای شمارنده روزها و سالگرد" optional past={60} future={0} />
     </section>
 
+    <section class="card stack-s sub" class:active={pro?.active}>
+      <h2 class="h"><Icon name="crown-simple" size={18} /> اشتراک</h2>
+      {#if pro?.active}
+        <div class="row">
+          <IconTile icon="crown-simple" tone="butter" size={48} />
+          <div class="grow">
+            <b class="row" style="gap: 6px">Everpair پرو <ProBadge label="فعال" /></b>
+            <span class="small muted">طرح {planTitle(pro.plan)}، {pro.auto_renew ? 'تمدید خودکار در' : 'فعال تا'} {jDate(pro.until.slice(0, 10))}</span>
+          </div>
+        </div>
+        <p class="small ink-2">برای هر دو نفر{session.partner ? ` (تو و ${session.partner.name})` : ''} فعال است.</p>
+        <div class="row">
+          <button class="btn soft sm grow" onclick={() => openPaywall()}>تمدید یا تغییر طرح</button>
+          {#if pro.auto_renew}<button class="btn ghost sm" onclick={cancelRenewal}>لغو تمدید خودکار</button>{/if}
+        </div>
+      {:else}
+        <div class="row">
+          <IconTile icon="crown-simple" tone="butter" size={48} />
+          <div class="grow">
+            <b>نسخه رایگان</b>
+            <span class="small muted" style="display:block">دستیار کامل، تاریخچه، روند ۳۰ روزه حال، همه بازی‌ها و تم‌ها با پرو.</span>
+          </div>
+        </div>
+        <button class="btn" onclick={() => openPaywall()}><Icon name="crown-simple" size={18} weight="fill" /> ارتقا به پرو</button>
+      {/if}
+      {#if billing.data?.payments?.length}
+        <details class="receipts">
+          <summary class="small bold"><Icon name="receipt" size={16} /> پرداخت‌ها</summary>
+          <div class="list">
+            {#each billing.data.payments as p (p.id)}
+              <div class="list-item small">
+                <span class="grow">
+                  <b>{planTitle(p.plan)}</b> <span class="muted">({p.paid_by})</span><br />
+                  <span class="tiny muted num" dir="ltr">{p.ref}</span>
+                </span>
+                <span class="end">
+                  <b class="num">{toman(p.amount)}</b><br />
+                  <span class="tiny muted">{jDate(p.created_at.slice(0, 10))}{p.provider === 'mock' ? '، آزمایشی' : ''}</span>
+                </span>
+              </div>
+            {/each}
+          </div>
+        </details>
+      {/if}
+    </section>
+
     <section class="card stack-s">
       <h2 class="h"><Icon name="palette" size={18} /> تم فضای مشترک</h2>
       <p class="muted small">برای هر دو نفر اعمال می‌شود.</p>
       <div class="themes">
         {#each themes as t}
           <button class="theme" class:on={session.couple.theme === t.key} onclick={() => setTheme(t.key)} aria-label={t.label}>
-            <span class="swatch" style:background={t.color}><i style:background={t.ink}></i></span>
+            <span class="swatch" style:background={t.color}>
+              <i style:background={t.ink}></i>
+              {#if t.key !== 'rose' && !isPro()}<span class="lock"><Icon name="crown-simple" size={12} weight="fill" /></span>{/if}
+            </span>
             <span class="tiny">{t.label}</span>
           </button>
         {/each}
@@ -178,6 +253,11 @@
   .theme { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; color: var(--ink-2); font-weight: 700; }
   .swatch { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; border: 3px solid transparent; transition: transform .15s; }
   .swatch i { width: 18px; height: 18px; border-radius: 50%; }
+  .swatch { position: relative; }
+  .lock { position: absolute; bottom: -4px; inset-inline-end: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #b48a1c; color: #fff; box-shadow: 0 0 0 2px var(--surface); }
+  .sub.active { background: linear-gradient(135deg, color-mix(in srgb, #b48a1c 10%, var(--surface)), var(--surface)); }
+  .receipts summary { cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; color: var(--ink-2); }
+  .end { text-align: end; }
   .theme.on .swatch { border-color: var(--ink); transform: scale(1.06); }
   .privacy { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
   .danger-text { color: var(--bad); }

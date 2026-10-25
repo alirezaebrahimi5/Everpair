@@ -109,7 +109,7 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.limiter.allow("signup:" + clientIP(r)) {
-		fail(w, &apiError{http.StatusTooManyRequests, "تلاش‌ها زیاد بود، کمی بعد امتحان کنید"})
+		fail(w, &apiError{status: http.StatusTooManyRequests, msg: "تلاش‌ها زیاد بود، کمی بعد امتحان کنید"})
 		return
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.DefaultCost)
@@ -184,7 +184,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	email := normalizeEmail(in.Email)
 	if !s.limiter.allow("login:" + clientIP(r) + ":" + email) {
-		fail(w, &apiError{http.StatusTooManyRequests, "تلاش‌ها زیاد بود، چند دقیقه دیگر امتحان کنید"})
+		fail(w, &apiError{status: http.StatusTooManyRequests, msg: "تلاش‌ها زیاد بود، چند دقیقه دیگر امتحان کنید"})
 		return
 	}
 	var id, hash string

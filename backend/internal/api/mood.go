@@ -59,6 +59,10 @@ func (s *Server) listMoods(w http.ResponseWriter, r *http.Request, u *User) {
 		days = 30
 	}
 	days = clamp(days, 7, 366)
+	limited := false
+	if days > 7 && !s.isPro(r.Context(), u) {
+		days, limited = 7, true
+	}
 	mine, partner, err := s.moodsSince(r.Context(), u, today().AddDate(0, 0, -days+1))
 	if err != nil {
 		fail(w, err)
@@ -68,7 +72,7 @@ func (s *Server) listMoods(w http.ResponseWriter, r *http.Request, u *User) {
 	shareDefault := false
 	s.db.QueryRow(r.Context(), `SELECT shared FROM moods WHERE user_id=$1 ORDER BY day DESC LIMIT 1`, u.ID).Scan(&shareDefault)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"today": todayDate(), "mine": mine, "partner": partner, "share_default": shareDefault, "tags": moodTags,
+		"today": todayDate(), "mine": mine, "partner": partner, "share_default": shareDefault, "tags": moodTags, "limited": limited,
 	})
 }
 

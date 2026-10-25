@@ -362,7 +362,12 @@ func (s *Server) suggestSurprise(w http.ResponseWriter, r *http.Request, u *User
 	if len(gestures) > 3 {
 		gestures = gestures[:3]
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "dates": dates, "gestures": gestures})
+	// Free plan sees the single best match of each kind; Pro sees the full list.
+	locked := !s.isPro(ctx, u)
+	if locked {
+		items, dates, gestures = items[:min(1, len(items))], dates[:min(1, len(dates))], nil
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "dates": dates, "gestures": gestures, "locked": locked})
 }
 
 func (s *Server) listIdeas(w http.ResponseWriter, r *http.Request, u *User) {

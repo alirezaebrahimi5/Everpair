@@ -1,14 +1,19 @@
 // Thin fetch wrapper. Session is an httpOnly cookie; the custom header is the CSRF guard.
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code = '') {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => (onUnauthorized = fn);
+
+// Called when the server says a feature needs Pro (HTTP 402), so the upgrade sheet can open.
+let onProRequired = () => {};
+export const setProRequiredHandler = (fn) => (onProRequired = fn);
 
 async function request(method, url, body) {
   const opts = { method, credentials: 'same-origin', headers: { 'X-Everpair': '1' } };
@@ -27,7 +32,9 @@ async function request(method, url, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && !url.startsWith('/auth/')) onUnauthorized();
-    throw new ApiError(res.status, data.error || 'خطایی رخ داد');
+    // Background reads (GET) show an inline upsell instead of popping the sheet.
+    if (res.status === 402 && method !== 'GET') onProRequired(data.code?.split(':')[1] ?? '');
+    throw new ApiError(res.status, data.error || 'خطایی رخ داد', data.code ?? '');
   }
   return data;
 }

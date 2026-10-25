@@ -1,7 +1,8 @@
 <script>
   // Pass-and-play cards on one phone. Fully local, so it works offline once the app is cached.
   import Icon from '../components/Icon.svelte';
-  import { session, back } from '../lib/state.svelte.js';
+  import ProBadge from '../components/ProBadge.svelte';
+  import { session, back, isPro, openPaywall } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
   import IconTile from '../components/IconTile.svelte';
 
@@ -24,7 +25,7 @@
       ],
     },
     dare: {
-      title: 'چالش', icon: 'lightning', tone: 'peach',
+      title: 'چالش', icon: 'lightning', tone: 'peach', pro: true,
       cards: [
         'با لهجه یک شهر دیگر از من تعریف کن.',
         'یک دقیقه بدون خندیدن به چشم‌های من نگاه کن.',
@@ -41,7 +42,7 @@
       ],
     },
     pick: {
-      title: 'این یا آن', icon: 'scales', tone: 'mint',
+      title: 'این یا آن', icon: 'scales', tone: 'mint', pro: true,
       cards: [
         'کوه یا دریا؟', 'صبحانه مفصل یا شام مفصل؟', 'فیلم ترسناک یا کمدی؟', 'چای یا قهوه؟',
         'سفر با برنامه یا بی‌برنامه؟', 'طلوع یا غروب؟', 'کتاب کاغذی یا صوتی؟', 'مهمانی شلوغ یا شام دونفره؟',
@@ -93,9 +94,9 @@
     <div class="stack">
       <p class="ink-2 small">گوشی را بین خودتان دست‌به‌دست کنید. نوبت هر کس که شد، کارت را برگرداند. هر کارت را می‌شود رد کرد.</p>
       {#each Object.entries(decks) as [k, d]}
-        <button class="card deck tap" onclick={() => start(k)}>
+        <button class="card deck tap" onclick={() => (d.pro && !isPro() ? openPaywall('cards') : start(k))}>
           <IconTile icon={d.icon} tone={d.tone} size={52} />
-          <span class="grow"><b>{d.title}</b><br /><span class="muted small">{fa(d.cards.length)} کارت</span></span>
+          <span class="grow"><b>{d.title}</b> {#if d.pro && !isPro()}<ProBadge />{/if}<br /><span class="muted small">{fa(d.cards.length)} کارت</span></span>
           <Icon name="forward" size={20} />
         </button>
       {/each}

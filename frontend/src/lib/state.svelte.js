@@ -1,5 +1,5 @@
 // App-wide reactive state: session, router, toasts, dialogs and a tiny SWR cache.
-import { api, setUnauthorizedHandler } from './api.js';
+import { api, setUnauthorizedHandler, setProRequiredHandler } from './api.js';
 
 // ---------------- session ----------------
 
@@ -20,6 +20,18 @@ export async function loadSession() {
   }
   session.ready = true;
 }
+
+// ---------------- Pro ----------------
+
+export const isPro = () => !!session.couple?.pro?.active;
+
+// Global upgrade sheet; `feature` highlights why it opened.
+export const paywall = $state({ open: false, feature: '' });
+export function openPaywall(feature = '') {
+  paywall.feature = feature;
+  paywall.open = true;
+}
+setProRequiredHandler(openPaywall);
 
 setUnauthorizedHandler(() => {
   setSession(null);
@@ -90,7 +102,8 @@ export function toast(message, { type = 'info', action = null, duration = 3200 }
   toasts.push({ id, message, type, action });
   setTimeout(() => dismissToast(id), duration);
 }
-export const toastError = (err) => toast(err?.message || String(err), { type: 'error', duration: 4500 });
+// 402 means Pro is required; the upgrade sheet already explains that, so no error toast.
+export const toastError = (err) => err?.status !== 402 && toast(err?.message || String(err), { type: 'error', duration: 4500 });
 export function dismissToast(id) {
   const i = toasts.findIndex((t) => t.id === id);
   if (i >= 0) toasts.splice(i, 1);

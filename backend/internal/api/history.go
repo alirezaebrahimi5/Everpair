@@ -33,6 +33,10 @@ type historyStats struct {
 // history returns past dates (memories) and surprises, newest first, with a few stats.
 func (s *Server) history(w http.ResponseWriter, r *http.Request, u *User) {
 	ctx := r.Context()
+	if !s.isPro(ctx, u) {
+		fail(w, proRequired("history"))
+		return
+	}
 	rows, err := s.db.Query(ctx, `SELECT `+memoryCols+` FROM memories m WHERE m.couple_id=$1
 		ORDER BY m.happened_on DESC, m.created_at DESC`, u.CoupleID)
 	if err != nil {

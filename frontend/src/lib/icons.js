@@ -148,7 +148,17 @@ import i_money_d from '@phosphor-icons/core/assets/duotone/money-duotone.svg?raw
 import i_drop_d from '@phosphor-icons/core/assets/duotone/drop-duotone.svg?raw';
 import i_quotes_d from '@phosphor-icons/core/assets/duotone/quotes-duotone.svg?raw';
 
+import i_crown_simple_d from '@phosphor-icons/core/assets/duotone/crown-simple-duotone.svg?raw';
+import i_crown_simple_f from '@phosphor-icons/core/assets/fill/crown-simple-fill.svg?raw';
+import i_credit_card_d from '@phosphor-icons/core/assets/duotone/credit-card-duotone.svg?raw';
+import i_circle_notch_d from '@phosphor-icons/core/assets/duotone/circle-notch-duotone.svg?raw';
+import i_receipt_d from '@phosphor-icons/core/assets/duotone/receipt-duotone.svg?raw';
+
 export const icons = {
+  'crown-simple': { duotone: i_crown_simple_d, fill: i_crown_simple_f },
+  'credit-card': { duotone: i_credit_card_d },
+  'circle-notch': { duotone: i_circle_notch_d },
+  'receipt': { duotone: i_receipt_d },
   'smiley-sad': { duotone: i_smiley_sad_d },
   'smiley-nervous': { duotone: i_smiley_nervous_d },
   'smiley-wink': { duotone: i_smiley_wink_d },

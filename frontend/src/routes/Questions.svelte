@@ -1,7 +1,8 @@
 <script>
   import Icon from '../components/Icon.svelte';
   import { api } from '../lib/api.js';
-  import { query, back, invalidate, toast, toastError } from '../lib/state.svelte.js';
+  import ProBadge from '../components/ProBadge.svelte';
+  import { query, back, invalidate, toast, toastError, openPaywall } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
   import IconTile from '../components/IconTile.svelte';
 
@@ -64,9 +65,10 @@
       </button>
       <div class="cats">
         {#each cats.data ?? [] as c, i (c.key)}
-          <button class="card cat tap" onclick={() => start(c.key)}>
+          <button class="card cat tap" class:locked={c.locked} onclick={() => (c.locked ? openPaywall('questions') : start(c.key))}>
             <IconTile icon={c.icon} tone={tones[i % tones.length]} size={40} />
             <b>{c.title}</b>
+            {#if c.locked}<ProBadge />{/if}
             <span class="depth" aria-label="عمق {c.depth} از ۳">{#each [1, 2, 3] as d}<i class:on={d <= c.depth}></i>{/each}</span>
             <div class="bar"><i style:width="{(c.discussed / c.total) * 100}%"></i></div>
             <span class="tiny muted">{fa(c.discussed)} از {fa(c.total)}</span>
@@ -106,6 +108,7 @@
   .random { display: flex; align-items: center; gap: 12px; text-align: start; border: 0; cursor: pointer; width: 100%; }
   .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; border: 0; cursor: pointer; }
+  .cat.locked { opacity: .8; }
   .cat b { font-size: 14px; line-height: 1.5; min-height: 42px; }
   .depth { display: flex; gap: 3px; }
   .depth i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }

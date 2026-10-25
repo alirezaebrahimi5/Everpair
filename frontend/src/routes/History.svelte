@@ -4,7 +4,7 @@
   import Pips from '../components/Pips.svelte';
   import Empty from '../components/Empty.svelte';
   import { fileUrl } from '../lib/api.js';
-  import { session, route, navigate, query, back } from '../lib/state.svelte.js';
+  import { session, route, navigate, query, back, openPaywall } from '../lib/state.svelte.js';
   import { kinds, categoryBy } from '../lib/constants.js';
   import { jDate, jMonthYear, fa, faNum } from '../lib/format.js';
 
@@ -16,6 +16,7 @@
   }
 
   const st = $derived(data.data?.stats);
+  const locked = $derived(data.error?.status === 402);
   const reactionOf = (m, uid) => m.reactions?.find((r) => r.user_id === uid);
 
   // Group a dated list by Jalali month.
@@ -43,6 +44,11 @@
     </div>
   </div>
 
+  {#if locked}
+    <Empty icon="crown-simple" tone="butter" title="تاریخچه با Everpair پرو" text="آمار دیت‌ها، خط زمانی همه دیت‌ها و سورپرایزهایی که برای هم داشتید، یک‌جا.">
+      <button class="btn" onclick={() => openPaywall('history')}><Icon name="crown-simple" size={18} weight="fill" /> فعال‌سازی پرو</button>
+    </Empty>
+  {:else}
   {#if st}
     <div class="stats">
       <div class="card stat"><b class="num">{faNum(st.dates)}</b><span>دیت ثبت‌شده</span></div>
@@ -114,6 +120,7 @@
         {/each}
       {/each}
     </div>
+  {/if}
   {/if}
 </div>
 

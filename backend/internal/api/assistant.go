@@ -37,6 +37,7 @@ type Card struct {
 	Options []MessageOption `json:"options,omitempty"`
 	Action  *CardAction     `json:"action,omitempty"`
 	Data    any             `json:"data,omitempty"`
+	Locked  bool            `json:"locked,omitempty"`
 	prio    int
 }
 
@@ -534,6 +535,29 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 	}
 
 	cards = append(cards, b.tipCard())
+
+	// Free plan: the check-in, partner mood, one sentence, events and a tip. The rest is Pro.
+	if !s.isPro(ctx, u) {
+		kept, locked := cards[:0], 0
+		for _, c := range cards {
+			switch c.Type {
+			case "gift", "date", "gesture", "throwback":
+				locked++
+				continue
+			case "message":
+				if len(c.Options) > 1 {
+					c.Options, c.Locked = c.Options[:1], true
+				}
+			}
+			kept = append(kept, c)
+		}
+		cards = kept
+		if locked > 0 {
+			cards = append(cards, Card{Type: "locked", Key: "locked", Icon: "crown-simple", Tone: "butter", prio: 58,
+				Title: fa(locked) + " پیشنهاد دیگر برای امروز",
+				Text:  "ایده هدیه، دیتی که با حال هر دو نفر جور است، یک کار کوچک و مرور خاطره‌ها، با Everpair پرو."})
+		}
+	}
 
 	sort.SliceStable(cards, func(i, j int) bool { return cards[i].prio > cards[j].prio })
 	writeJSON(w, http.StatusOK, map[string]any{
