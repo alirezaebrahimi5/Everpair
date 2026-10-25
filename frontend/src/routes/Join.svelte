@@ -14,7 +14,7 @@
     try {
       setSession(await api.post('/couple/join', { code }));
       clearCache();
-      toast('به هم وصل شدید 💞', { type: 'success' });
+      toast('به هم وصل شدید', { type: 'success' });
       navigate('/', { replace: true });
     } catch (e) {
       toastError(e);

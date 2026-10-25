@@ -7,6 +7,8 @@
   import { session, route, navigate, query, mutate, invalidate, confirmDialog, toast, toastError } from '../lib/state.svelte.js';
   import { categories, categoryBy } from '../lib/constants.js';
   import { toman, timeAgo } from '../lib/format.js';
+  import IconTile from '../components/IconTile.svelte';
+  import Pips from '../components/Pips.svelte';
 
   let tab = $state(route.query.get('tab') === 'partner' && session.partner ? 'partner' : 'me');
   let cat = $state('');
@@ -61,7 +63,7 @@
       const { gifted } = await api.post(`/interests/${viewing.id}/gifted`);
       viewing = { ...viewing, gifted_at: gifted ? new Date().toISOString() : null };
       mutate(url, (d) => d.map((x) => (x.id === viewing.id ? viewing : x)));
-      toast(gifted ? 'علامت خورد؛ فقط خودت می‌بینی 🤫' : 'علامت برداشته شد', { type: 'success' });
+      toast(gifted ? 'علامت خورد؛ فقط خودت می‌بینی' : 'علامت برداشته شد', { type: 'success' });
       invalidate('/suggest');
     } catch (e) {
       toastError(e);
@@ -89,7 +91,7 @@
   </div>
 
   {#if tab === 'partner' && !session.partner}
-    <Empty emoji="💌" title="هنوز پارتنری وصل نشده" text="وقتی پارتنرت وصل شود، علایقی که به اشتراک می‌گذارد اینجا دیده می‌شود.">
+    <Empty icon="envelope-simple" tone="rose" title="هنوز پارتنری وصل نشده" text="وقتی پارتنرت وصل شود، علایقی که به اشتراک می‌گذارد اینجا دیده می‌شود.">
       <a class="btn" href="/settings">دعوت پارتنر</a>
     </Empty>
   {:else}
@@ -98,25 +100,25 @@
         <button class="chip" class:on={!cat} onclick={() => (cat = '')}>همه <span class="count">{items.length.toLocaleString('fa-IR')}</span></button>
         {#each usedCats as c}
           <button class="chip" class:on={cat === c.key} onclick={() => (cat = cat === c.key ? '' : c.key)}>
-            {c.emoji} {c.label} <span class="count">{counts[c.key].toLocaleString('fa-IR')}</span>
+            <Icon name={c.icon} size={15} /> {c.label} <span class="count">{counts[c.key].toLocaleString('fa-IR')}</span>
           </button>
         {/each}
       </div>
     {/if}
 
     {#if tab === 'partner' && items.length}
-      <p class="muted small hint-line">🔒 یادداشت‌های تو درباره {session.partner.name} فقط برای خودت است.</p>
+      <p class="muted small hint-line"><Icon name="lock" size={14} /> یادداشت‌های تو درباره {session.partner.name} فقط برای خودت است.</p>
     {/if}
 
     {#if list.loading && !list.data}
       <div class="grid">{#each Array(4) as _}<div class="skeleton" style="aspect-ratio: .85"></div>{/each}</div>
     {:else if !items.length}
       {#if tab === 'me'}
-        <Empty emoji="💝" title="از چه چیزهایی خوشت می‌آید؟" text="گل موردعلاقه، کتابی که می‌خواهی بخوانی، کافه‌ای که دوست داری امتحان کنی… هرچه ثبت کنی، سورپرایزها دقیق‌تر می‌شوند.">
+        <Empty icon="heart" tone="rose" title="از چه چیزهایی خوشت می‌آید؟" text="گل موردعلاقه، کتابی که می‌خواهی بخوانی، کافه‌ای که دوست داری امتحان کنی… هرچه ثبت کنی، سورپرایزها دقیق‌تر می‌شوند.">
           <button class="btn" onclick={add}><Icon name="plus" size={18} /> اولین علاقه</button>
         </Empty>
       {:else}
-        <Empty emoji="🕵️" title="سرنخ‌های سورپرایز" text="{session.partner.name} هنوز چیزی به اشتراک نگذاشته. هر وقت به چیزی اشاره کرد، اینجا یادداشتش کن؛ فقط خودت می‌بینی.">
+        <Empty icon="magnifying-glass" tone="lilac" title="سرنخ‌های سورپرایز" text="{session.partner.name} هنوز چیزی به اشتراک نگذاشته. هر وقت به چیزی اشاره کرد، اینجا یادداشتش کن؛ فقط خودت می‌بینی.">
           <button class="btn" onclick={add}><Icon name="plus" size={18} /> یادداشت سورپرایز</button>
         </Empty>
       {/if}
@@ -125,14 +127,14 @@
         {#each shown as i (i.id)}
           <button class="item card tap fade-in" class:gifted={i.gifted_at} onclick={() => open(i)}>
             <div class="thumb">
-              {#if i.image_id}<img src={fileUrl(i.image_id)} alt="" loading="lazy" />{:else}<span>{categoryBy[i.category]?.emoji}</span>{/if}
+              {#if i.image_id}<img src={fileUrl(i.image_id)} alt="" loading="lazy" />{:else}<IconTile icon={categoryBy[i.category]?.icon} tone={categoryBy[i.category]?.tone} size={64} radius={22} />{/if}
               {#if i.visibility === 'private'}<span class="badge" title="خصوصی"><Icon name="lock" size={12} /></span>{/if}
               {#if i.gifted_at}<span class="badge done">هدیه داده شد</span>{/if}
             </div>
             <div class="info">
               <b class="clamp-2">{i.title}</b>
               <div class="between tiny">
-                <span class="prio" aria-label="اولویت">{'♥'.repeat(i.priority)}</span>
+                <Pips value={i.priority} />
                 {#if i.price}<span class="muted">{toman(i.price, { compact: true })}</span>{/if}
               </div>
             </div>
@@ -156,7 +158,7 @@
       <div>
         <h2>{viewing.title}</h2>
         <div class="row wrap" style="margin-top: 6px">
-          <span class="tag brand">{'♥'.repeat(viewing.priority)} اولویت</span>
+          <span class="tag brand"><Pips value={viewing.priority} size={12} /> اولویت</span>
           {#if viewing.price}<span class="tag">{toman(viewing.price)}</span>{/if}
           {#if isClue(viewing)}<span class="tag"><Icon name="lock" size={12} /> یادداشت خصوصی تو</span>
           {:else if viewing.visibility === 'private'}<span class="tag"><Icon name="lock" size={12} /> فقط خودت</span>{/if}
@@ -189,13 +191,12 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .item { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: start; border: 0; cursor: pointer; }
   .item.gifted { opacity: .62; }
-  .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); display: grid; place-items: center; font-size: 40px; }
+  .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); display: grid; place-items: center; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .badge { position: absolute; top: 8px; inset-inline-start: 8px; background: rgb(0 0 0 / .5); color: #fff; border-radius: 99px; height: 22px; min-width: 22px; padding: 0 6px; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
   .badge.done { inset-inline-start: auto; inset-inline-end: 8px; background: var(--good); }
   .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
   .info b { font-size: 14px; line-height: 1.6; }
-  .prio { color: var(--accent); letter-spacing: 1px; }
   .hint-line { margin: -4px 2px 12px; }
   .hero-img { border-radius: var(--radius); max-height: 300px; width: 100%; object-fit: cover; }
   .note { white-space: pre-wrap; }

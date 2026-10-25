@@ -6,6 +6,7 @@
   import { session, route, query } from '../lib/state.svelte.js';
   import { jDate, jMonthYear, fa } from '../lib/format.js';
   import { kinds } from '../lib/constants.js';
+  import Pips from '../components/Pips.svelte';
 
   const list = query('/memories');
   let view = $state('timeline');
@@ -43,7 +44,7 @@
   {#if list.loading && !list.data}
     <div class="stack">{#each Array(3) as _}<div class="skeleton" style="height: 120px"></div>{/each}</div>
   {:else if !list.data?.length}
-    <Empty emoji="📸" title="اولین خاطره‌تان را ثبت کنید" text="هر دیت، سفر یا لحظه کوچک؛ با عکس و چند جمله. هر دو نفر می‌توانید جداگانه حس‌تان را ثبت کنید.">
+    <Empty icon="camera" tone="peach" title="اولین خاطره‌تان را ثبت کنید" text="هر دیت، سفر یا لحظه کوچک؛ با عکس و چند جمله. هر دو نفر می‌توانید جداگانه حس‌تان را ثبت کنید.">
       <button class="btn" onclick={() => (formOpen = true)}><Icon name="plus" size={18} /> ثبت خاطره</button>
     </Empty>
   {:else if view === 'gallery'}
@@ -57,7 +58,7 @@
         {/each}
       </div>
     {:else}
-      <Empty emoji="🖼️" title="هنوز عکسی نیست" text="به خاطره‌هایتان عکس اضافه کنید تا گالری‌تان ساخته شود." />
+      <Empty icon="images" tone="sky" title="هنوز عکسی نیست" text="به خاطره‌هایتان عکس اضافه کنید تا گالری‌تان ساخته شود." />
     {/if}
   {:else}
     <div class="timeline">
@@ -76,13 +77,13 @@
             <div class="body">
               <div class="between">
                 <b>{m.title}</b>
-                {#if kinds[m.kind]}<span class="tag">{kinds[m.kind].emoji} {kinds[m.kind].label}</span>{/if}
+                {#if kinds[m.kind]}<span class="tag"><Icon name={kinds[m.kind].icon} size={12} /> {kinds[m.kind].label}</span>{/if}
               </div>
               <span class="muted small">{jDate(m.happened_on, { weekday: true })}{m.place ? `، ${m.place}` : ''}</span>
               {#if m.story}<p class="small ink-2 clamp-2">{m.story}</p>{/if}
               <div class="reacts small">
-                <span class:empty={!mine}>تو: {mine ? '♥'.repeat(mine.rating) : 'هنوز نظر ندادی'}</span>
-                {#if session.partner}<span class:empty={!theirs}>{session.partner.name}: {theirs ? '♥'.repeat(theirs.rating) : '…'}</span>{/if}
+                <span class:empty={!mine}>تو: {#if mine}<Pips value={mine.rating} max={5} />{:else}هنوز نظر ندادی{/if}</span>
+                {#if session.partner}<span class:empty={!theirs}>{session.partner.name}: {#if theirs}<Pips value={theirs.rating} max={5} />{:else}…{/if}</span>{/if}
               </div>
             </div>
           </a>

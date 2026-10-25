@@ -30,8 +30,8 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 ## Stack and why
 
 - **Backend: Go 1.23**, standard-library router, `pgx` connection pool, bcrypt. No framework; a single binary that starts in milliseconds.
-- **Frontend: Svelte 5 + Vite.** Svelte compiles to plain JS with no virtual DOM. The whole app is about 63 KB of gzipped JS plus 9 KB of CSS. Vazirmatn is self-hosted, so it doesn't depend on Google Fonts (which can be unreliable in Iran).
-- **Icons: Phosphor, duotone weight** (MIT), imported per icon so only the ~40 used icons ship.
+- **Frontend: Svelte 5 + Vite.** Svelte compiles to plain JS with no virtual DOM. The whole app, icons included, is about 92 KB of gzipped JS plus 9 KB of CSS. Vazirmatn is self-hosted, so it doesn't depend on Google Fonts (which can be unreliable in Iran).
+- **Icons: Phosphor, duotone weight** (MIT), shown in soft pastel tiles; no emoji in the UI. Only the ~120 icons listed in `frontend/src/lib/icons.js` are bundled.
 - **PostgreSQL**: the data is relational (couples, owners, visibility), so SQL fits better than NoSQL.
 
 ## What's built (MVP from the proposal)

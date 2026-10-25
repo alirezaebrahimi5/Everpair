@@ -231,10 +231,6 @@ p { margin: 0; }
 .list { display: flex; flex-direction: column; }
 .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
 .list-item:last-child { border-bottom: 0; }
-.emoji-badge {
-  width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center;
-  background: var(--surface-2); font-size: 22px;
-}
 .skeleton { background: linear-gradient(90deg, var(--surface-2) 0%, var(--bg-2) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: var(--radius); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .fade-in { animation: page-in .25s var(--ease); }
@@ -246,3 +242,15 @@ p { margin: 0; }
 @media (min-width: 720px) {
   .page { padding-top: 32px; }
 }
+
+/* ---------- pastel tones for icon tiles ---------- */
+[class*='tone-'] { --tone-bg: color-mix(in srgb, var(--t) 17%, var(--surface)); --tone-fg: var(--t); }
+.tone-brand { --t: var(--brand); --tone-bg: var(--brand-soft); }
+.tone-rose { --t: #d0646a; }
+.tone-peach { --t: #d27d3f; }
+.tone-butter { --t: #b48a1c; }
+.tone-mint { --t: #3f9467; }
+.tone-sky { --t: #4a7fc0; }
+.tone-lilac { --t: #8565c2; }
+.tone-glass { --t: currentColor; --tone-bg: rgb(255 255 255 / .2); --tone-fg: inherit; }
+[data-theme='night'] [class*='tone-']:not(.tone-glass) { --tone-bg: color-mix(in srgb, var(--t) 24%, var(--surface)); --tone-fg: color-mix(in srgb, var(--t) 70%, #fff); }

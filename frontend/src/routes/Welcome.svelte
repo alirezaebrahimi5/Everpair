@@ -2,6 +2,7 @@
   import Logo from '../components/Logo.svelte';
   import { api } from '../lib/api.js';
   import { setSession, navigate } from '../lib/state.svelte.js';
+  import IconTile from '../components/IconTile.svelte';
 
   let { inviteCode = '', inviterName = '' } = $props();
 
@@ -38,7 +39,7 @@
     <Logo size={150} animate />
     <h1>Everpair</h1>
     {#if inviterName}
-      <p class="tagline"><b>{inviterName}</b> شما را به فضای مشترکتان دعوت کرده است 💞</p>
+      <p class="tagline"><b>{inviterName}</b> شما را به فضای مشترکتان دعوت کرده است</p>
     {:else}
       <p class="tagline">فضای خصوصی شما دو نفر؛<br />برای شناختن هم، سورپرایز کردن و ساختن خاطره.</p>
     {/if}
@@ -48,9 +49,9 @@
     {#if mode === 'welcome'}
       <div class="stack fade-in">
         <ul class="perks">
-          <li><span>💝</span> علایق هم را یک‌جا داشته باشید</li>
-          <li><span>🎁</span> پیشنهاد سورپرایز متناسب با سلیقه پارتنر</li>
-          <li><span>📸</span> دفتر خاطرات مشترک از دیت‌هایتان</li>
+          <li><IconTile icon="heart" tone="rose" size={38} /> علایق هم را یک‌جا داشته باشید</li>
+          <li><IconTile icon="gift" tone="peach" size={38} /> پیشنهاد سورپرایز متناسب با سلیقه پارتنر</li>
+          <li><IconTile icon="camera" tone="sky" size={38} /> دفتر خاطرات مشترک از دیت‌هایتان</li>
         </ul>
         <button class="btn block" onclick={() => (mode = 'signup')}>شروع کنیم</button>
         <button class="btn ghost block" onclick={() => (mode = 'login')}>حساب دارم، ورود</button>
@@ -105,7 +106,6 @@
   .panel { background: var(--surface); border-radius: var(--radius-l); padding: 22px; box-shadow: var(--shadow-l); }
   .perks { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-direction: column; gap: 12px; }
   .perks li { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--ink-2); }
-  .perks span { width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 19px; }
   .pass { position: relative; }
   .pass .input { padding-inline-start: 70px; }
   .toggle { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); border: 0; background: var(--surface-2); color: var(--ink-2); border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }

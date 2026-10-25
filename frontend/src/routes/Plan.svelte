@@ -12,6 +12,7 @@
   import { jDate, relDays, daysBetween, fa } from '../lib/format.js';
   import { todayIso } from '../lib/jalali.js';
   import { upcoming } from '../lib/occasions.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const tabs = [
     { key: 'ideas', label: 'ایده‌ها' },
@@ -135,15 +136,15 @@
       <div class="filters stack-s">
         <div class="chips">
           <button class="chip" class:on={savedOnly} onclick={() => (savedOnly = !savedOnly)}><Icon name="bookmark" size={14} /> ذخیره‌شده‌ها</button>
-          <button class="chip" class:on={setting === 'home'} onclick={() => (setting = setting === 'home' ? '' : 'home')}>🏠 خانگی</button>
-          <button class="chip" class:on={setting === 'out'} onclick={() => (setting = setting === 'out' ? '' : 'out')}>🌆 بیرون</button>
+          <button class="chip" class:on={setting === 'home'} onclick={() => (setting = setting === 'home' ? '' : 'home')}><Icon name="house-line" size={15} /> خانگی</button>
+          <button class="chip" class:on={setting === 'out'} onclick={() => (setting = setting === 'out' ? '' : 'out')}><Icon name="buildings" size={15} /> بیرون</button>
           {#each budgets as b}
             <button class="chip" class:on={budget === b.v} onclick={() => (budget = budget === b.v ? -1 : b.v)}>{b.short === b.label ? '' : b.short + ' '}{b.label}</button>
           {/each}
         </div>
         <div class="chips">
           {#each Object.entries(kinds).filter(([k]) => !['gesture', 'other'].includes(k)) as [k, v]}
-            <button class="chip" class:on={kind === k} onclick={() => (kind = kind === k ? '' : k)}>{v.emoji} {v.label}</button>
+            <button class="chip" class:on={kind === k} onclick={() => (kind = kind === k ? '' : k)}><Icon name={v.icon} size={15} /> {v.label}</button>
           {/each}
         </div>
       </div>
@@ -154,7 +155,7 @@
       {#if ideas?.loading && !ideas?.data}
         {#each Array(3) as _}<div class="skeleton" style="height: 190px"></div>{/each}
       {:else if !shownIdeas.length}
-        <Empty emoji="🔍" title="ایده‌ای با این فیلترها نیست" text="چند فیلتر را بردارید." />
+        <Empty icon="magnifying-glass" tone="sky" title="ایده‌ای با این فیلترها نیست" text="چند فیلتر را بردارید." />
       {:else}
         {#each shownIdeas as idea (idea.id)}
           <IdeaCard {idea} onplan={newPlan} onsave={toggleSave} />
@@ -166,7 +167,7 @@
       {#if plans?.loading && !plans?.data}
         <div class="skeleton" style="height: 120px"></div>
       {:else if !plans?.data?.length}
-        <Empty emoji="🗓️" title="برنامه‌ای در پیش نیست" text="از بخش ایده‌ها یکی را انتخاب کنید یا برنامه خودتان را بنویسید.">
+        <Empty icon="calendar-heart" title="برنامه‌ای در پیش نیست" text="از بخش ایده‌ها یکی را انتخاب کنید یا برنامه خودتان را بنویسید.">
           <button class="btn" onclick={() => setTab('ideas')}>دیدن ایده‌ها</button>
         </Empty>
       {:else}
@@ -185,12 +186,12 @@
                 <div class="muted small">
                   {#if days !== null}{relDays(days)}{/if}
                   {#if !p.masked}، {budgets[p.budget].label}، {p.setting === 'home' ? 'خانه' : 'بیرون'}{/if}
-                  {#if p.secret && !p.masked}، 🤫 سورپرایز{/if}
+                  {#if p.secret && !p.masked}، سورپرایز{/if}
                 </div>
               </div>
             </div>
             {#if p.masked}
-              <p class="small ink-2">{session.partner?.name} چیزی برایت تدارک دیده. فقط صبر کن 😉</p>
+              <p class="small ink-2">{session.partner?.name} چیزی برایت تدارک دیده. فقط صبر کن!</p>
             {:else}
               {#if p.notes}<p class="small ink-2 clamp-2">{p.notes}</p>{/if}
               <div class="row">
@@ -206,14 +207,14 @@
   {:else}
     <div class="stack">
       {#if !allOccasions.length}
-        <Empty emoji="🎂" title="هنوز مناسبتی ثبت نشده" text="سالگرد، تولدها و روزهای خاص‌تان را ثبت کنید تا به‌موقع یادآوری کنیم و پیشنهاد سورپرایز بدهیم." />
+        <Empty icon="cake" tone="peach" title="هنوز مناسبتی ثبت نشده" text="سالگرد، تولدها و روزهای خاص‌تان را ثبت کنید تا به‌موقع یادآوری کنیم و پیشنهاد سورپرایز بدهیم." />
       {:else}
         <div class="card list">
           {#each allOccasions as o (o.id)}
             <button class="list-item occ" onclick={() => editOccasion(o)}>
-              <span class="emoji-badge">{occasionKindBy[o.kind]?.emoji ?? '📌'}</span>
+              <IconTile icon={occasionKindBy[o.kind]?.icon ?? 'push-pin'} tone={occasionKindBy[o.kind]?.tone} />
               <span class="grow">
-                <b>{o.title}</b> {#if o.secret}<span class="tag">🤫 خصوصی</span>{/if}
+                <b>{o.title}</b> {#if o.secret}<span class="tag"><Icon name="lock" size={12} /> خصوصی</span>{/if}
                 <span class="muted small" style="display:block">{jDate(o.next.iso)}{o.yearly ? '، هر سال' : ''}</span>
               </span>
               <span class="when" class:soon={o.next.days <= 7}>{relDays(o.next.days)}</span>
@@ -239,7 +240,7 @@
   <div class="stack">
     <div class="chips wrap">
       {#each occasionKinds as k}
-        <button type="button" class="chip" class:on={occ.kind === k.key} onclick={() => (occ.kind = k.key)}>{k.emoji} {k.label}</button>
+        <button type="button" class="chip" class:on={occ.kind === k.key} onclick={() => (occ.kind = k.key)}><Icon name={k.icon} size={15} /> {k.label}</button>
       {/each}
     </div>
     <label class="field">

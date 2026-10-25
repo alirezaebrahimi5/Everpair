@@ -2,10 +2,10 @@ package api
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
-	"crypto/rand"
 	"net"
 	"net/http"
 	"strings"

@@ -20,15 +20,15 @@ var categoryLabels = map[string]string{
 }
 
 type signals struct {
-	partnerName  string
-	mine         map[string]int // interest category -> count, for me
-	theirs       map[string]int // interest category -> count, for partner (as visible to me)
-	recentKinds  []string       // most recent first, from memories and upcoming plans
-	doneIdeas    map[string]bool
-	avoidIdeas   map[string]bool // someone said "not again"
-	kindRating   map[string]float64
-	saved        map[string]bool
-	dismissedBy  map[string]bool // dismissed by me
+	partnerName string
+	mine        map[string]int // interest category -> count, for me
+	theirs      map[string]int // interest category -> count, for partner (as visible to me)
+	recentKinds []string       // most recent first, from memories and upcoming plans
+	doneIdeas   map[string]bool
+	avoidIdeas  map[string]bool // someone said "not again"
+	kindRating  map[string]float64
+	saved       map[string]bool
+	dismissedBy map[string]bool // dismissed by me
 }
 
 func (s *Server) loadSignals(ctx context.Context, u *User) (*signals, error) {

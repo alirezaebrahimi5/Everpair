@@ -13,6 +13,7 @@
   import { todayIso } from '../lib/jalali.js';
   import { upcoming } from '../lib/occasions.js';
   import { occasionKindBy, energies } from '../lib/constants.js';
+  import IconTile from '../components/IconTile.svelte';
 
   let energy = $state(0);
   const todayUrl = '/suggest/today';
@@ -72,7 +73,7 @@
 
   {#if !session.partner}
     <button class="card invite-banner tap" onclick={() => (inviteOpen = true)}>
-      <span class="emoji-badge">💌</span>
+      <IconTile icon="envelope-simple" tone="rose" />
       <span class="grow">
         <b>پارتنرت را دعوت کن</b>
         <span class="muted small">بازی‌ها، سورپرایزها و خاطرات مشترک با دو نفر کامل می‌شوند.</span>
@@ -86,22 +87,22 @@
     {#if togetherDays !== null && togetherDays >= 0}
       <div class="days"><span class="big num">{faNum(togetherDays)}</span> روز با هم</div>
     {:else}
-      <a href="/settings" class="set-anniv">تاریخ آشنایی‌تان را ثبت کنید ←</a>
+      <a href="/settings" class="set-anniv">تاریخ آشنایی‌تان را ثبت کنید <Icon name="forward" size={16} /></a>
     {/if}
     {#if next}
       <div class="next">
-        <span class="kind">{occasionKindBy[next.kind]?.emoji ?? '📌'}</span>
+        <IconTile icon={occasionKindBy[next.kind]?.icon ?? 'push-pin'} tone="glass" size={42} />
         <div class="grow">
           <b>{next.title}{next.next.years > 0 && next.kind === 'birthday' ? ` (${fa(next.next.years)} سالگی)` : next.next.years > 0 && next.kind === 'anniversary' ? ` (${fa(next.next.years)} سال)` : ''}</b>
           <div class="muted small">{relDays(next.next.days)}، {jDate(next.next.iso, { year: false })}</div>
         </div>
         {#if session.partner && next.id !== 'bd-me' && next.next.days <= 30}
-          <a class="btn hero-btn sm" href="/surprise">🎁 ایده سورپرایز</a>
+          <a class="btn hero-btn sm" href="/surprise"><Icon name="gift" size={16} /> ایده سورپرایز</a>
         {/if}
       </div>
     {:else}
       <a href="/plan?tab=occasions" class="next add">
-        <span class="kind">📅</span>
+        <IconTile icon="calendar-heart" tone="glass" size={42} />
         <span class="grow small">تولدها و مناسبت‌هایتان را اضافه کنید تا به‌موقع یادتان بیندازیم.</span>
       </a>
     {/if}
@@ -116,7 +117,7 @@
     <div class="energy" role="group" aria-label="انرژی امروز">
       <span class="muted small">امروز چطوری؟</span>
       {#each energies as e}
-        <button class="chip" class:on={energy === e.v} onclick={() => { energy = energy === e.v ? 0 : e.v; idx = 0; }}>{e.emoji} {e.label}</button>
+        <button class="chip" class:on={energy === e.v} onclick={() => { energy = energy === e.v ? 0 : e.v; idx = 0; }}><Icon name={e.icon} size={15} /> {e.label}</button>
       {/each}
     </div>
     {#if idea}
@@ -134,7 +135,7 @@
 
   {#if session.partner && gesture}
     <a href="/surprise" class="card gesture tap">
-      <span class="emoji-badge">{gesture.emoji}</span>
+      <IconTile icon={gesture.icon} tone="rose" />
       <span class="grow">
         <span class="muted tiny">یک کار کوچک برای {session.partner.name}</span>
         <b>{gesture.title}</b>
@@ -145,7 +146,7 @@
 
   {#if toGuess}
     <a href="/play/know-me" class="card nudge tap">
-      <span class="emoji-badge">🎯</span>
+      <IconTile icon="target" tone="sky" />
       <span class="grow"><b>{session.partner?.name} منتظر حدس توست!</b><br /><span class="muted small">{fa(toGuess)} سؤال «چقدر من را می‌شناسی؟»</span></span>
       <Icon name="forward" size={20} />
     </a>
@@ -157,7 +158,7 @@
       <div class="card list">
         {#each nextPlans as p}
           <a href="/plan?tab=plans" class="list-item">
-            <span class="emoji-badge">{p.masked ? '🎁' : '📅'}</span>
+            <IconTile icon={p.masked ? 'gift' : 'calendar-heart'} tone={p.masked ? 'rose' : 'brand'} />
             <span class="grow">
               <b class="ellipsis" style="display:block">{p.title}</b>
               <span class="muted small">{p.scheduled_on ? `${relDays(daysBetween(todayIso(), p.scheduled_on))}، ${jDate(p.scheduled_on, { year: false })}` : 'بدون تاریخ'}</span>
@@ -170,12 +171,12 @@
 
   <section class="grid-2">
     <a href="/play/questions" class="card tile tap">
-      <span class="t-emoji">💬</span>
+      <IconTile icon="chats-circle" tone="sky" class="t-icon" />
       <b>سؤال امشب</b>
       <span class="muted small">یک گفت‌وگوی تازه</span>
     </a>
     <a href="/interests?tab=partner" class="card tile tap">
-      <span class="t-emoji">🎁</span>
+      <IconTile icon="gift" tone="rose" class="t-icon" />
       <b>علایق {session.partner?.name ?? 'پارتنر'}</b>
       <span class="muted small">یادداشت‌های سورپرایز</span>
     </a>
@@ -193,7 +194,7 @@
       </a>
     {:else if !memories.loading}
       <a href="/memories?new=1" class="card tinted center tap empty-mem">
-        <span style="font-size: 28px">📸</span>
+        <IconTile icon="camera" tone="peach" size={52} />
         <b>اولین خاطره‌تان را ثبت کنید</b>
         <span class="muted small">یک عکس و یک جمله کافی است.</span>
       </a>
@@ -215,17 +216,15 @@
   .together { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
   .days { font-weight: 700; font-size: 15px; }
   .big { font-size: 34px; font-weight: 800; margin-inline-end: 4px; }
-  .set-anniv { color: inherit; font-weight: 700; opacity: .9; }
+  .set-anniv { color: inherit; font-weight: 700; opacity: .9; display: inline-flex; align-items: center; gap: 4px; }
   .next { display: flex; align-items: center; gap: 12px; background: rgb(255 255 255 / .16); border-radius: 14px; padding: 10px 12px; color: inherit; }
-  .next .kind { font-size: 24px; }
   .energy { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .energy > span { flex: 1; white-space: nowrap; }
-  .nowrap { white-space: nowrap; flex: none; }
   .energy .chip { height: 32px; font-size: 12.5px; padding: 0 10px; }
   .gesture, .nudge { display: flex; gap: 12px; align-items: center; color: inherit; }
   .gesture .grow { display: flex; flex-direction: column; }
   .tile { display: flex; flex-direction: column; gap: 2px; color: inherit; }
-  .t-emoji { font-size: 26px; margin-bottom: 4px; }
+  .tile :global(.t-icon) { margin-bottom: 6px; }
   .memory { padding: 0; overflow: hidden; color: inherit; display: block; }
   .memory img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
   .m-body { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }

@@ -3,9 +3,11 @@
   import { api } from '../lib/api.js';
   import { query, back, invalidate, toast, toastError } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const cats = query('/questions/categories');
   const favs = query('/questions/favorites');
+  const tones = ['butter', 'peach', 'lilac', 'sky', 'mint', 'rose'];
   let cat = $state(null); // null = picker, '' = all categories
   let q = $state(null);
   let count = $state(0);
@@ -33,7 +35,7 @@
     }
     try {
       await api.post(`/questions/${id}/log`, { status });
-      if (status === 'fav') toast('به سؤال‌های محبوب اضافه شد ♥', { type: 'success' });
+      if (status === 'fav') toast('به سؤال‌های محبوب اضافه شد', { type: 'success' });
       invalidate('/questions');
     } catch (e) {
       toastError(e);
@@ -56,16 +58,16 @@
     <div class="stack">
       <p class="ink-2 small">یک دسته را انتخاب کنید. هر کدام می‌توانید هر سؤالی را بدون توضیح رد کنید؛ اینجا قرار است حال خوب بسازد، نه فشار.</p>
       <button class="card random tap" onclick={() => start('')}>
-        <span style="font-size: 26px">🎲</span>
+        <IconTile icon="dice-five" tone="butter" />
         <span class="grow"><b>سؤال تصادفی</b><br /><span class="small muted">از همه دسته‌ها</span></span>
         <Icon name="forward" size={20} />
       </button>
       <div class="cats">
-        {#each cats.data ?? [] as c (c.key)}
+        {#each cats.data ?? [] as c, i (c.key)}
           <button class="card cat tap" onclick={() => start(c.key)}>
-            <span class="c-emoji">{c.emoji}</span>
+            <IconTile icon={c.icon} tone={tones[i % tones.length]} size={40} />
             <b>{c.title}</b>
-            <span class="depth" aria-label="عمق">{'●'.repeat(c.depth)}{'○'.repeat(3 - c.depth)}</span>
+            <span class="depth" aria-label="عمق {c.depth} از ۳">{#each [1, 2, 3] as d}<i class:on={d <= c.depth}></i>{/each}</span>
             <div class="bar"><i style:width="{(c.discussed / c.total) * 100}%"></i></div>
             <span class="tiny muted">{fa(c.discussed)} از {fa(c.total)}</span>
           </button>
@@ -73,7 +75,7 @@
       </div>
       {#if favs.data?.length}
         <section class="stack-s">
-          <div class="section-title"><h2>♥ سؤال‌های محبوب شما</h2></div>
+          <div class="section-title"><h2 class="row" style="gap:6px"><Icon name="heart" size={18} weight="fill" /> سؤال‌های محبوب شما</h2></div>
           <div class="card list">
             {#each favs.data as f (f.id)}<div class="list-item small">{f.text}</div>{/each}
           </div>
@@ -104,9 +106,10 @@
   .random { display: flex; align-items: center; gap: 12px; text-align: start; border: 0; cursor: pointer; width: 100%; }
   .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; border: 0; cursor: pointer; }
-  .c-emoji { font-size: 26px; }
   .cat b { font-size: 14px; line-height: 1.5; min-height: 42px; }
-  .depth { font-size: 9px; color: var(--accent); letter-spacing: 2px; }
+  .depth { display: flex; gap: 3px; }
+  .depth i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .depth i.on { background: var(--accent); }
   .bar { width: 100%; height: 5px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--brand); border-radius: 9px; }
   .session { display: flex; flex-direction: column; gap: 18px; min-height: calc(100dvh - 140px); }

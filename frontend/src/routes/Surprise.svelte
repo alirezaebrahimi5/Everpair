@@ -11,6 +11,7 @@
   import { categoryBy, occasionKindBy } from '../lib/constants.js';
   import { toman, relDays } from '../lib/format.js';
   import { upcoming } from '../lib/occasions.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const presets = [
     { v: 0, label: 'هر بودجه‌ای' },
@@ -56,14 +57,14 @@
   </div>
 
   {#if !session.partner}
-    <Empty emoji="💌" title="اول پارتنرت را دعوت کن" text="دستیار سورپرایز از علایقی که پارتنرت ثبت می‌کند و یادداشت‌های خصوصی تو استفاده می‌کند.">
+    <Empty icon="envelope-simple" tone="rose" title="اول پارتنرت را دعوت کن" text="دستیار سورپرایز از علایقی که پارتنرت ثبت می‌کند و یادداشت‌های خصوصی تو استفاده می‌کند.">
       <a class="btn" href="/settings">دعوت پارتنر</a>
     </Empty>
   {:else}
     <div class="stack">
       {#if soon}
         <div class="card hero occasion">
-          <span class="o-emoji">{occasionKindBy[soon.kind]?.emoji}</span>
+          <IconTile icon={occasionKindBy[soon.kind]?.icon} tone="glass" size={46} />
           <div><b>{soon.title}</b><div class="muted small">{relDays(soon.next.days)}؛ وقت خوبی برای آماده‌شدن است</div></div>
         </div>
       {/if}
@@ -80,12 +81,12 @@
         <div class="skeleton" style="height: 160px"></div>
       {:else if res.data}
         <section class="stack-s">
-          <div class="section-title"><h2>🎁 از علایق {session.partner.name}</h2></div>
+          <div class="section-title"><h2 class="h-icon"><Icon name="gift" size={20} /> از علایق {session.partner.name}</h2></div>
           {#if res.data.items?.length}
             {#each res.data.items as it (it.id)}
               <article class="card gift fade-in">
                 <div class="g-thumb">
-                  {#if it.image_id}<img src={fileUrl(it.image_id)} alt="" loading="lazy" />{:else}{categoryBy[it.category]?.emoji}{/if}
+                  {#if it.image_id}<img src={fileUrl(it.image_id)} alt="" loading="lazy" />{:else}<IconTile icon={categoryBy[it.category]?.icon} tone={categoryBy[it.category]?.tone} size={72} radius={14} />{/if}
                 </div>
                 <div class="grow stack-s">
                   <div class="between">
@@ -111,7 +112,7 @@
 
         {#if res.data.dates?.length}
           <section class="stack-s">
-            <div class="section-title"><h2>✨ یک تجربه مشترک</h2></div>
+            <div class="section-title"><h2 class="h-icon"><Icon name="sparkle" size={20} /> یک تجربه مشترک</h2></div>
             {#each res.data.dates as idea (idea.id)}
               <IdeaCard {idea} onplan={plan} />
             {/each}
@@ -120,7 +121,7 @@
 
         {#if res.data.gestures?.length}
           <section class="stack-s">
-            <div class="section-title"><h2>💌 کارهای کوچک، همین امروز</h2></div>
+            <div class="section-title"><h2 class="h-icon"><Icon name="envelope-simple" size={20} /> کارهای کوچک، همین امروز</h2></div>
             {#each res.data.gestures as idea (idea.id)}
               <IdeaCard {idea} compact />
             {/each}
@@ -137,8 +138,7 @@
 
 <style>
   .occasion { display: flex; gap: 12px; align-items: center; }
-  .o-emoji { font-size: 30px; }
   .gift { display: flex; gap: 12px; align-items: flex-start; }
-  .g-thumb { width: 72px; height: 72px; flex: none; border-radius: 14px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; font-size: 30px; }
+  .g-thumb { width: 72px; height: 72px; flex: none; border-radius: 14px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
   .g-thumb img { width: 100%; height: 100%; object-fit: cover; }
 </style>

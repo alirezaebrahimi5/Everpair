@@ -5,6 +5,7 @@
   import { api } from '../lib/api.js';
   import { session, query, back, invalidate, mutate, toast, toastError } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const gs = query('/games/state');
   const pending = $derived(gs.data?.to_guess ?? []);
@@ -31,7 +32,7 @@
     try {
       await api.post('/games/rounds', { question_id: q.id, answer });
       asked++;
-      toast(`فرستاده شد؛ ${session.partner.name} باید حدس بزند 🎯`, { type: 'success' });
+      toast(`فرستاده شد؛ ${session.partner.name} باید حدس بزند`, { type: 'success' });
       invalidate('/games');
       loadQuestion();
     } catch (e) {
@@ -69,7 +70,7 @@
   </div>
 
   {#if !session.partner}
-    <Empty emoji="🎯" title="این بازی دونفره است" text="پارتنرت را دعوت کن تا شروع کنید.">
+    <Empty icon="target" tone="sky" title="این بازی دونفره است" text="پارتنرت را دعوت کن تا شروع کنید.">
       <a class="btn" href="/settings">دعوت پارتنر</a>
     </Empty>
   {:else}
@@ -119,14 +120,15 @@
             </div>
             {#if result}
               <div class="verdict fade-in" class:ok={result.correct}>
-                {result.correct ? '🎉 درست حدس زدی! یک امتیاز گرفتی.' : `😅 نه! جوابش «${current.question.options[result.answer]}» بود. یک بهانه خوب برای گپ زدن.`}
+                <Icon name={result.correct ? 'confetti' : 'smiley-meh'} size={20} />
+                {result.correct ? 'درست حدس زدی! یک امتیاز گرفتی.' : `نه! جوابش «${current.question.options[result.answer]}» بود. یک بهانه خوب برای گپ زدن.`}
               </div>
               <button class="btn" onclick={nextGuess}>{pending.length > 1 ? 'سؤال بعدی' : 'تمام'}</button>
             {/if}
           </div>
         {/key}
       {:else}
-        <Empty emoji="⏳" title="فعلاً سؤالی برای حدس نیست" text="وقتی {session.partner.name} به سؤالی جواب بدهد، اینجا ظاهر می‌شود. تا آن موقع، تو برایش سؤال بفرست!">
+        <Empty icon="clock" tone="butter" title="فعلاً سؤالی برای حدس نیست" text="وقتی {session.partner.name} به سؤالی جواب بدهد، اینجا ظاهر می‌شود. تا آن موقع، تو برایش سؤال بفرست!">
           <button class="btn" onclick={() => (tab = 'ask')}>درباره من بپرس</button>
         </Empty>
       {/if}
@@ -135,7 +137,7 @@
         <div class="card list">
           {#each gs.data.recent as r (r.id)}
             <div class="list-item">
-              <span class="emoji-badge">{r.correct ? '✅' : '❌'}</span>
+              <IconTile icon={r.correct ? 'check-circle' : 'x-circle'} tone={r.correct ? 'mint' : 'rose'} size={40} />
               <span class="grow">
                 <b class="small">{r.question.text}</b>
                 <span class="muted tiny" style="display:block">
@@ -147,7 +149,7 @@
           {/each}
         </div>
       {:else}
-        <Empty emoji="📊" title="هنوز نتیجه‌ای نیست" text="بعد از اولین حدس‌ها، نتیجه‌ها اینجا می‌آیند." />
+        <Empty icon="trophy" tone="butter" title="هنوز نتیجه‌ای نیست" text="بعد از اولین حدس‌ها، نتیجه‌ها اینجا می‌آیند." />
       {/if}
     {/if}
   {/if}
@@ -166,7 +168,7 @@
   .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--surface)); color: var(--good); }
   .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); color: var(--bad); }
   .opt:disabled { cursor: default; }
-  .verdict { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-weight: 700; }
+  .verdict { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-weight: 700; }
   .verdict.ok { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
   .dot { background: var(--bad); color: #fff; font-size: 11px; border-radius: 99px; padding: 0 6px; margin-inline-start: 4px; }
 </style>

@@ -1,4 +1,5 @@
 <script>
+  import IconTile from './IconTile.svelte';
   import Icon from './Icon.svelte';
   import { budgets, kinds } from '../lib/constants.js';
   import { duration } from '../lib/format.js';
@@ -8,13 +9,13 @@
 
 <article class="idea card" class:compact>
   <div class="top">
-    <div class="emoji">{idea.emoji}</div>
+    <IconTile icon={idea.icon} tone={kinds[idea.kind]?.tone ?? 'brand'} size={compact ? 44 : 52} />
     <div class="grow">
       <h3>{idea.title}</h3>
       <div class="meta">
         <span><Icon name="clock" size={14} /> {duration(idea.minutes)}</span>
         <span>{budgets[idea.budget].label}</span>
-        <span>{idea.setting === 'home' ? '🏠 خانه' : '🌆 بیرون'}</span>
+        <span><Icon name={idea.setting === 'home' ? 'house-line' : 'buildings'} size={14} /> {idea.setting === 'home' ? 'خانه' : 'بیرون'}</span>
         {#if !compact && kinds[idea.kind]}<span>{kinds[idea.kind].label}</span>{/if}
       </div>
     </div>
@@ -42,8 +43,6 @@
 <style>
   .idea { display: flex; flex-direction: column; gap: 10px; }
   .top { display: flex; gap: 12px; align-items: flex-start; }
-  .emoji { width: 52px; height: 52px; flex: none; border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; font-size: 28px; }
-  .compact .emoji { width: 44px; height: 44px; font-size: 22px; border-radius: 14px; }
   h3 { font-size: 16px; margin-top: 2px; }
   .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
   .meta span { display: inline-flex; align-items: center; gap: 3px; }

@@ -10,7 +10,7 @@
   const link = $derived(`${location.origin}/join/${session.couple?.invite_code}`);
 
   async function share() {
-    const text = `${session.me.name} تو را به Everpair دعوت کرده؛ فضای خصوصی ما دو نفر 💞`;
+    const text = `${session.me.name} تو را به Everpair دعوت کرده؛ فضای خصوصی ما دو نفر`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Everpair', text, url: link });
@@ -37,7 +37,7 @@
     try {
       setSession(await api.post('/couple/join', { code }));
       clearCache();
-      toast('به هم وصل شدید 💞', { type: 'success' });
+      toast('به هم وصل شدید', { type: 'success' });
     } catch (err) {
       toastError(err);
     } finally {

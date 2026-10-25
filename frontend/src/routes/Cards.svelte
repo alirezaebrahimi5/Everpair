@@ -3,10 +3,11 @@
   import Icon from '../components/Icon.svelte';
   import { session, back } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const decks = {
     truth: {
-      title: 'حقیقت', emoji: '🫣',
+      title: 'حقیقت', icon: 'eye', tone: 'lilac',
       cards: [
         'خجالت‌آورترین لحظه‌ای که جلوی من داشتی کدام بود؟',
         'اولین باری که فهمیدی از من خوشت می‌آید کی بود؟',
@@ -23,7 +24,7 @@
       ],
     },
     dare: {
-      title: 'چالش', emoji: '😜',
+      title: 'چالش', icon: 'lightning', tone: 'peach',
       cards: [
         'با لهجه یک شهر دیگر از من تعریف کن.',
         'یک دقیقه بدون خندیدن به چشم‌های من نگاه کن.',
@@ -40,7 +41,7 @@
       ],
     },
     pick: {
-      title: 'این یا آن', emoji: '⚖️',
+      title: 'این یا آن', icon: 'scales', tone: 'mint',
       cards: [
         'کوه یا دریا؟', 'صبحانه مفصل یا شام مفصل؟', 'فیلم ترسناک یا کمدی؟', 'چای یا قهوه؟',
         'سفر با برنامه یا بی‌برنامه؟', 'طلوع یا غروب؟', 'کتاب کاغذی یا صوتی؟', 'مهمانی شلوغ یا شام دونفره؟',
@@ -93,7 +94,7 @@
       <p class="ink-2 small">گوشی را بین خودتان دست‌به‌دست کنید. نوبت هر کس که شد، کارت را برگرداند. هر کارت را می‌شود رد کرد.</p>
       {#each Object.entries(decks) as [k, d]}
         <button class="card deck tap" onclick={() => start(k)}>
-          <span class="d-emoji">{d.emoji}</span>
+          <IconTile icon={d.icon} tone={d.tone} size={52} />
           <span class="grow"><b>{d.title}</b><br /><span class="muted small">{fa(d.cards.length)} کارت</span></span>
           <Icon name="forward" size={20} />
         </button>
@@ -111,7 +112,7 @@
 
       <button class="flip" class:flipped onclick={() => (flipped = true)} aria-label="برگرداندن کارت">
         <div class="face front">
-          <span class="big-emoji">{decks[deckKey].emoji}</span>
+          <IconTile icon={decks[deckKey].icon} tone="glass" size={84} radius={30} />
           <b>نوبت {players[turn]}</b>
           <span class="small">برای دیدن کارت بزن</span>
         </div>
@@ -130,7 +131,6 @@
 
 <style>
   .deck { display: flex; align-items: center; gap: 14px; text-align: start; border: 0; cursor: pointer; width: 100%; }
-  .d-emoji { font-size: 32px; }
   .game { display: flex; flex-direction: column; gap: 18px; }
   .players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .player { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 2px solid transparent; font-weight: 700; transition: all .2s; }
@@ -146,7 +146,6 @@
   .back-face { background: var(--surface); transform: rotateY(180deg); }
   .flipped .front { transform: rotateY(-180deg); }
   .flipped .back-face { transform: rotateY(0); }
-  .big-emoji { font-size: 56px; }
   .front b { font-size: 20px; }
   .back-face p { font-size: 22px; font-weight: 800; line-height: 1.8; text-align: center; }
 </style>

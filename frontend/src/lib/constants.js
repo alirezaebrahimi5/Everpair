@@ -2,19 +2,19 @@ export const APP_NAME = 'Everpair';
 export const APP_NAME_FA = 'اِوِرپِر';
 
 export const categories = [
-  { key: 'gift', label: 'هدیه', emoji: '🎁' },
-  { key: 'flower', label: 'گل', emoji: '💐' },
-  { key: 'food', label: 'غذا و دسر', emoji: '🍰' },
-  { key: 'cafe', label: 'کافه و رستوران', emoji: '☕' },
-  { key: 'fun', label: 'تفریح', emoji: '🎡' },
-  { key: 'travel', label: 'سفر', emoji: '✈️' },
-  { key: 'book', label: 'کتاب', emoji: '📚' },
-  { key: 'movie', label: 'فیلم و سریال', emoji: '🎬' },
-  { key: 'music', label: 'موسیقی', emoji: '🎵' },
-  { key: 'game', label: 'بازی', emoji: '🎲' },
-  { key: 'hobby', label: 'سرگرمی', emoji: '🎨' },
-  { key: 'wish', label: 'آرزو', emoji: '🌠' },
-  { key: 'other', label: 'سایر', emoji: '✨' },
+  { key: 'gift', label: 'هدیه', icon: 'gift', tone: 'rose' },
+  { key: 'flower', label: 'گل', icon: 'flower-tulip', tone: 'rose' },
+  { key: 'food', label: 'غذا و دسر', icon: 'cake', tone: 'peach' },
+  { key: 'cafe', label: 'کافه و رستوران', icon: 'coffee', tone: 'peach' },
+  { key: 'fun', label: 'تفریح', icon: 'balloon', tone: 'butter' },
+  { key: 'travel', label: 'سفر', icon: 'airplane-tilt', tone: 'sky' },
+  { key: 'book', label: 'کتاب', icon: 'books', tone: 'mint' },
+  { key: 'movie', label: 'فیلم و سریال', icon: 'film-slate', tone: 'lilac' },
+  { key: 'music', label: 'موسیقی', icon: 'music-notes', tone: 'lilac' },
+  { key: 'game', label: 'بازی', icon: 'puzzle-piece', tone: 'sky' },
+  { key: 'hobby', label: 'سرگرمی', icon: 'palette', tone: 'butter' },
+  { key: 'wish', label: 'آرزو', icon: 'shooting-star', tone: 'lilac' },
+  { key: 'other', label: 'سایر', icon: 'sparkle', tone: 'brand' },
 ];
 export const categoryBy = Object.fromEntries(categories.map((c) => [c.key, c]));
 
@@ -26,22 +26,22 @@ export const budgets = [
 ];
 
 export const energies = [
-  { v: 1, label: 'خسته‌ام', emoji: '😌' },
-  { v: 2, label: 'معمولی', emoji: '🙂' },
-  { v: 3, label: 'پرانرژی', emoji: '⚡' },
+  { v: 1, label: 'خسته‌ام', icon: 'moon-stars' },
+  { v: 2, label: 'معمولی', icon: 'smiley' },
+  { v: 3, label: 'پرانرژی', icon: 'lightning' },
 ];
 
 export const kinds = {
-  creative: { label: 'خلاقانه', emoji: '🎨' },
-  outdoor: { label: 'فضای باز', emoji: '🌿' },
-  active: { label: 'پرانرژی', emoji: '⚡' },
-  food: { label: 'خوراکی و کافه', emoji: '☕' },
-  home: { label: 'خانگی', emoji: '🏠' },
-  culture: { label: 'فرهنگی', emoji: '🎭' },
-  relax: { label: 'آرام', emoji: '🕯️' },
-  learn: { label: 'یادگیری', emoji: '📖' },
-  gesture: { label: 'سورپرایز کوچک', emoji: '💌' },
-  other: { label: 'سایر', emoji: '✨' },
+  creative: { label: 'خلاقانه', icon: 'palette', tone: 'butter' },
+  outdoor: { label: 'فضای باز', icon: 'tree', tone: 'mint' },
+  active: { label: 'پرانرژی', icon: 'lightning', tone: 'peach' },
+  food: { label: 'خوراکی و کافه', icon: 'coffee', tone: 'peach' },
+  home: { label: 'خانگی', icon: 'house-line', tone: 'rose' },
+  culture: { label: 'فرهنگی', icon: 'mask-happy', tone: 'lilac' },
+  relax: { label: 'آرام', icon: 'flower-lotus', tone: 'sky' },
+  learn: { label: 'یادگیری', icon: 'book-open', tone: 'mint' },
+  gesture: { label: 'سورپرایز کوچک', icon: 'envelope-simple', tone: 'rose' },
+  other: { label: 'سایر', icon: 'sparkle', tone: 'brand' },
 };
 
 export const themes = [
@@ -52,13 +52,13 @@ export const themes = [
   { key: 'night', label: 'شب', color: '#2a2223', ink: '#d9a99c' },
 ];
 
-export const avatars = ['🌸', '🌙', '☀️', '🦋', '🐻', '🦊', '🐱', '🐼', '🌻', '🍀', '🍓', '🎧', '📚', '☕', '🌊', '⭐'];
+export const avatars = ['cat', 'dog', 'rabbit', 'bird', 'butterfly', 'fish-simple', 'flower', 'flower-lotus', 'sun', 'moon-stars', 'cloud', 'star', 'coffee', 'music-note', 'cactus', 'ghost'];
 
 export const occasionKinds = [
-  { key: 'anniversary', label: 'سالگرد', emoji: '💞' },
-  { key: 'birthday', label: 'تولد', emoji: '🎂' },
-  { key: 'holiday', label: 'مناسبت', emoji: '🎉' },
-  { key: 'custom', label: 'رویداد', emoji: '📌' },
+  { key: 'anniversary', label: 'سالگرد', icon: 'heart', tone: 'rose' },
+  { key: 'birthday', label: 'تولد', icon: 'cake', tone: 'peach' },
+  { key: 'holiday', label: 'مناسبت', icon: 'confetti', tone: 'butter' },
+  { key: 'custom', label: 'رویداد', icon: 'push-pin', tone: 'sky' },
 ];
 export const occasionKindBy = Object.fromEntries(occasionKinds.map((k) => [k.key, k]));
 
@@ -69,7 +69,7 @@ export const priorities = [
 ];
 
 export const againOptions = [
-  { v: 1, label: 'حتماً دوباره', emoji: '🔁' },
-  { v: 0, label: 'شاید', emoji: '🤔' },
-  { v: -1, label: 'نه دیگه', emoji: '🙅' },
+  { v: 1, label: 'حتماً دوباره', icon: 'arrows-clockwise' },
+  { v: 0, label: 'شاید', icon: 'smiley-meh' },
+  { v: -1, label: 'نه دیگه', icon: 'x-circle' },
 ];

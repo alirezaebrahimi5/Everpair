@@ -1,5 +1,6 @@
 <script>
   // Create or edit a date plan. Opened from suggestions (prefilled) or from scratch.
+  import Icon from './Icon.svelte';
   import Sheet from './Sheet.svelte';
   import DateField from './DateField.svelte';
   import { api } from '../lib/api.js';
@@ -35,7 +36,7 @@
       if (idea && !plan) body.idea_id = idea.id;
       const saved = plan ? await api.patch(`/plans/${plan.id}`, body) : await api.post('/plans', body);
       invalidate('/plans', '/suggest');
-      toast(plan ? 'برنامه به‌روز شد' : secret ? 'سورپرایز ثبت شد 🤫' : 'به برنامه‌ها اضافه شد', { type: 'success' });
+      toast(plan ? 'برنامه به‌روز شد' : secret ? 'سورپرایز ثبت شد' : 'به برنامه‌ها اضافه شد', { type: 'success' });
       open = false;
       onsaved?.(saved);
     } catch (e) {
@@ -63,14 +64,14 @@
     <div class="field">
       <span>کجا؟</span>
       <div class="segmented">
-        <button type="button" class:on={setting === 'home'} onclick={() => (setting = 'home')}>🏠 خانه</button>
-        <button type="button" class:on={setting === 'out'} onclick={() => (setting = 'out')}>🌆 بیرون</button>
+        <button type="button" class:on={setting === 'home'} onclick={() => (setting = 'home')}><Icon name="house-line" size={16} /> خانه</button>
+        <button type="button" class:on={setting === 'out'} onclick={() => (setting = 'out')}><Icon name="buildings" size={16} /> بیرون</button>
       </div>
     </div>
     {#if session.partner && (!plan || plan.created_by === session.me.id)}
       <label class="switch-row card tinted">
         <span class="grow">
-          <b>سورپرایز باشد 🤫</b><br />
+          <b class="row" style="gap:6px"><Icon name="gift" size={18} /> سورپرایز باشد</b><br />
           <span class="muted small">{session.partner.name} فقط می‌بیند که سورپرایزی در راه است، نه جزئیاتش.</span>
         </span>
         <span class="switch"><input type="checkbox" bind:checked={secret} /><i></i></span>

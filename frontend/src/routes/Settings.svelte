@@ -101,7 +101,7 @@
         <div class="grow"><b>{session.me.name}</b><div class="muted small ltr-text">{session.me.email}</div></div>
       </div>
       <div class="avatars">
-        {#each avatars as a}<button class="av" class:on={avatar === a} onclick={() => (avatar = a)}>{a}</button>{/each}
+        {#each avatars as a}<button class="av" class:on={avatar === a} onclick={() => (avatar = a)} aria-label={a}><Icon name={a} size={22} /></button>{/each}
       </div>
       <label class="field"><span>نام</span><input class="input" bind:value={name} maxlength="40" /></label>
       <DateField bind:value={birthday} label="تاریخ تولد" optional past={90} future={0} />
@@ -113,7 +113,7 @@
       {#if session.partner}
         <div class="row">
           <Avatar user={session.partner} size={44} />
-          <div class="grow"><b>{session.partner.name}</b><div class="muted small">به هم وصل هستید 💞</div></div>
+          <div class="grow"><b>{session.partner.name}</b><div class="muted small">به هم وصل هستید</div></div>
         </div>
       {:else}
         <InviteCard />
@@ -172,8 +172,8 @@
   .h { font-size: 16px; display: flex; align-items: center; gap: 8px; }
   .ltr-text { direction: ltr; text-align: right; }
   .avatars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-  .av { aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; background: var(--surface-2); font-size: 20px; cursor: pointer; }
-  .av.on { border-color: var(--brand); background: var(--brand-soft); }
+  .av { aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+  .av.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
   .themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
   .theme { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; color: var(--ink-2); font-weight: 700; }
   .swatch { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; border: 3px solid transparent; transition: transform .15s; }

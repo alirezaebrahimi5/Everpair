@@ -1,4 +1,6 @@
 <script>
+  import Pips from './Pips.svelte';
+  import Icon from './Icon.svelte';
   import Sheet from './Sheet.svelte';
   import PhotoPicker from './PhotoPicker.svelte';
   import { api } from '../lib/api.js';
@@ -47,7 +49,7 @@
       if (item) await api.patch(`/interests/${item.id}`, body);
       else await api.post('/interests', { ...body, subject });
       invalidate('/interests', '/suggest');
-      toast(item ? 'ذخیره شد' : forPartner ? 'یادداشت سورپرایز ذخیره شد 🤫' : 'به علایقت اضافه شد', { type: 'success' });
+      toast(item ? 'ذخیره شد' : forPartner ? 'یادداشت سورپرایز ذخیره شد' : 'به علایقت اضافه شد', { type: 'success' });
       open = false;
       onsaved?.();
     } catch (e) {
@@ -61,7 +63,7 @@
 <Sheet bind:open title={item ? 'ویرایش' : forPartner ? `یادداشت درباره ${session.partner?.name ?? 'پارتنر'}` : 'چه چیزی دوست داری؟'}>
   <div class="stack">
     {#if forPartner}
-      <p class="card tinted small ink-2">🔒 این یادداشت فقط برای خودت است. وقتی {session.partner?.name} به چیزی اشاره کرد، اینجا بنویس تا دستیار سورپرایز یادش بماند.</p>
+      <p class="card tinted small ink-2 lock-note"><Icon name="lock" size={16} /> این یادداشت فقط برای خودت است. وقتی {session.partner?.name} به چیزی اشاره کرد، اینجا بنویس تا دستیار سورپرایز یادش بماند.</p>
     {/if}
     <label class="field">
       <span>عنوان</span>
@@ -71,14 +73,14 @@
     <div class="chips wrap cats" role="radiogroup" aria-label="دسته‌بندی">
       {#each categories as c}
         <button type="button" role="radio" aria-checked={category === c.key} class="chip" class:on={category === c.key} onclick={() => (category = c.key)}>
-          {c.emoji} {c.label}
+          <Icon name={c.icon} size={16} /> {c.label}
         </button>
       {/each}
     </div>
     <div class="field">
       <span>چقدر مهم است؟</span>
       <div class="segmented">
-        {#each priorities as p}<button type="button" class:on={priority === p.v} onclick={() => (priority = p.v)}>{'♥'.repeat(p.v)} {p.label}</button>{/each}
+        {#each priorities as p}<button type="button" class:on={priority === p.v} onclick={() => (priority = p.v)}><Pips value={p.v} /> {p.label}</button>{/each}
       </div>
     </div>
 
@@ -119,4 +121,6 @@
 
 <style>
   .cats .chip { height: 34px; padding: 0 12px; font-size: 13px; }
+  .lock-note { display: flex; gap: 8px; align-items: flex-start; }
+  .lock-note :global(svg) { margin-top: 3px; color: var(--brand); }
 </style>

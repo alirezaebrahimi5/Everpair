@@ -4,6 +4,7 @@
   import { api } from '../lib/api.js';
   import { session, query, mutate, toastError } from '../lib/state.svelte.js';
   import { fa } from '../lib/format.js';
+  import IconTile from '../components/IconTile.svelte';
 
   const game = query('/games/state');
   const rewards = query('/rewards');
@@ -62,7 +63,7 @@
   {/if}
 
   <a href="/play/know-me" class="card game tap g1">
-    <span class="g-emoji">🎯</span>
+    <IconTile icon="target" tone="rose" size={56} class="g-icon" />
     <span class="grow">
       <b>چقدر من را می‌شناسی؟</b>
       <span class="small">به سؤال درباره خودت جواب بده؛ {session.partner?.name ?? 'پارتنرت'} باید حدس بزند.</span>
@@ -71,7 +72,7 @@
   </a>
 
   <a href="/play/questions" class="card game tap g2">
-    <span class="g-emoji">💬</span>
+    <IconTile icon="chats-circle" tone="sky" size={56} class="g-icon" />
     <span class="grow">
       <b>گفت‌وگوهای عمیق</b>
       <span class="small">از خاطرات کودکی تا آرزوهای آینده؛ هر سؤال را می‌شود رد کرد.</span>
@@ -79,7 +80,7 @@
   </a>
 
   <a href="/play/cards" class="card game tap g3">
-    <span class="g-emoji">🃏</span>
+    <IconTile icon="cards-three" tone="butter" size={56} class="g-icon" />
     <span class="grow">
       <b>کارت‌های دونفره</b>
       <span class="small">روی یک گوشی، بدون اینترنت. چالش‌های خنده‌دار و سؤال‌های غیرمنتظره.</span>
@@ -88,14 +89,14 @@
 
   <section class="card stack-s">
     <div class="between">
-      <h2 style="font-size: 16px">🏆 جایزه‌های توافقی</h2>
+      <h2 class="row" style="font-size: 16px; gap: 6px"><Icon name="trophy" size={20} /> جایزه‌های توافقی</h2>
     </div>
     <p class="muted small">برنده بازی‌ها چه چیزی می‌گیرد؟ با هم تصمیم بگیرید؛ فقط چیزهایی که هر دو دوست دارید.</p>
     {#if rewards.data?.length}
       <div class="list">
         {#each rewards.data as r (r.id)}
           <div class="list-item">
-            <span class="grow">🎖️ {r.title}</span>
+            <Icon name="star" size={18} weight="fill" class="reward-star" /><span class="grow">{r.title}</span>
             <button class="icon-btn sm plain" onclick={() => delReward(r.id)} aria-label="حذف"><Icon name="close" size={16} /></button>
           </div>
         {/each}
@@ -121,7 +122,8 @@
   .game .grow { display: flex; flex-direction: column; gap: 2px; }
   .game b { font-size: 16px; }
   .game .small { color: var(--ink-2); }
-  .g-emoji { width: 56px; height: 56px; flex: none; border-radius: 18px; display: grid; place-items: center; font-size: 28px; background: rgb(255 255 255 / .55); }
+  .game :global(.g-icon) { box-shadow: 0 0 0 4px rgb(255 255 255 / .5); }
+  :global(.reward-star) { color: var(--accent); }
   .g1 { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--brand-soft) 80%, var(--surface))); }
   .g2 { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #9fb8d6 28%, var(--surface))); }
   .g3 { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #d9bf86 30%, var(--surface))); }

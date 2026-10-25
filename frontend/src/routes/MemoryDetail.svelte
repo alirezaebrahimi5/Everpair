@@ -30,6 +30,8 @@
     }
   });
 
+  const againOf = (r) => againOptions.find((o) => o.v === r.again) ?? againOptions[1];
+
   let lightbox = $state(-1);
   let editOpen = $state(false);
   let planOpen = $state(false);
@@ -114,7 +116,7 @@
         <div class="row wrap meta">
           <span class="tag"><Icon name="calendar" size={12} /> {jDate(m.happened_on, { weekday: true })}</span>
           {#if m.place}<span class="tag"><Icon name="pin" size={12} /> {m.place}</span>{/if}
-          {#if kinds[m.kind]}<span class="tag">{kinds[m.kind].emoji} {kinds[m.kind].label}</span>{/if}
+          {#if kinds[m.kind]}<span class="tag"><Icon name={kinds[m.kind].icon} size={12} /> {kinds[m.kind].label}</span>{/if}
           {#if m.cost}<span class="tag"><Icon name="wallet" size={12} /> {toman(m.cost)}</span>{/if}
         </div>
       </div>
@@ -131,14 +133,14 @@
                 <Hearts value={mine.rating} readonly size={20} />
                 <button class="btn ghost sm" onclick={() => (editingReaction = true)}>تغییر</button>
               </div>
-              <span class="small ink-2">{againOptions.find((o) => o.v === mine.again)?.emoji} {againOptions.find((o) => o.v === mine.again)?.label}</span>
+              <span class="small ink-2 again"><Icon name={againOf(mine).icon} size={15} /> {againOf(mine).label}</span>
               {#if mine.note}<p class="small ink-2 quote">{mine.note}</p>{/if}
             {:else}
               <div class="stack-s">
                 <span class="small bold">برای تو چطور بود؟</span>
                 <Hearts bind:value={rating} />
                 <div class="segmented">
-                  {#each againOptions as o}<button type="button" class:on={again === o.v} onclick={() => (again = o.v)}>{o.emoji} {o.label}</button>{/each}
+                  {#each againOptions as o}<button type="button" class:on={again === o.v} onclick={() => (again = o.v)}><Icon name={o.icon} size={15} /> {o.label}</button>{/each}
                 </div>
                 <textarea class="textarea" bind:value={note} placeholder="یک جمله از حس‌ات (اختیاری)" maxlength="1000" rows="2"></textarea>
                 <button class="btn sm" disabled={!rating || saving} onclick={saveReaction}>ثبت</button>
@@ -153,7 +155,7 @@
             <div class="grow">
               {#if theirs}
                 <Hearts value={theirs.rating} readonly size={20} />
-                <span class="small ink-2">{againOptions.find((o) => o.v === theirs.again)?.emoji} {againOptions.find((o) => o.v === theirs.again)?.label}</span>
+                <span class="small ink-2 again"><Icon name={againOf(theirs).icon} size={15} /> {againOf(theirs).label}</span>
                 {#if theirs.note}<p class="small ink-2 quote">{theirs.note}</p>{/if}
               {:else}
                 <span class="muted small">{session.partner.name} هنوز حسش را ثبت نکرده.</span>
@@ -198,6 +200,7 @@
   .h { font-size: 15px; }
   .react { display: flex; gap: 12px; align-items: flex-start; }
   .react .grow { display: flex; flex-direction: column; gap: 4px; }
+  .again { display: inline-flex; align-items: center; gap: 4px; }
   .quote { border-inline-start: 3px solid var(--brand-soft); padding-inline-start: 10px; }
   .lightbox { position: fixed; inset: 0; z-index: 70; background: #000; display: grid; place-items: center; animation: fade .2s; }
   .lightbox img { max-width: 100%; max-height: 100dvh; object-fit: contain; }

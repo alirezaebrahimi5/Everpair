@@ -139,8 +139,8 @@ type apiError struct {
 func (e *apiError) Error() string { return e.msg }
 
 func badRequest(msg string) error { return &apiError{http.StatusBadRequest, msg} }
-func notFound() error           { return &apiError{http.StatusNotFound, "پیدا نشد"} }
-func forbidden(msg string) error { return &apiError{http.StatusForbidden, msg} }
+func notFound() error             { return &apiError{http.StatusNotFound, "پیدا نشد"} }
+func forbidden(msg string) error  { return &apiError{http.StatusForbidden, msg} }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")

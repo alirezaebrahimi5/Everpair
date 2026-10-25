@@ -7,9 +7,10 @@
   import { api } from '../lib/api.js';
   import { session, setSession, navigate, toastError } from '../lib/state.svelte.js';
   import { avatars, categoryBy } from '../lib/constants.js';
+  import Icon from '../components/Icon.svelte';
 
   let step = $state(0);
-  let avatar = $state(session.me?.avatar || '🌸');
+  let avatar = $state(session.me?.avatar || 'cat');
   let birthday = $state(session.me?.birthday || '');
   let busy = $state(false);
 
@@ -66,12 +67,12 @@
   {#if step === 0}
     <section class="stack fade-in">
       <div>
-        <h1>سلام {session.me?.name} 👋</h1>
+        <h1>سلام {session.me?.name}!</h1>
         <p class="ink-2">یک آواتار برای خودت انتخاب کن.</p>
       </div>
       <div class="avatars">
         {#each avatars as a}
-          <button class="av" class:on={avatar === a} onclick={() => (avatar = a)} aria-label={a}>{a}</button>
+          <button class="av" class:on={avatar === a} onclick={() => (avatar = a)} aria-label={a}><Icon name={a} size={24} /></button>
         {/each}
       </div>
       <DateField bind:value={birthday} label="تاریخ تولدت" hint="برای یادآوری به پارتنرت" optional past={90} future={0} />
@@ -83,7 +84,7 @@
     <section class="stack fade-in">
       {#if session.partner}
         <div>
-          <h1>به {session.partner.name} وصل شدی 💞</h1>
+          <h1>به {session.partner.name} وصل شدی</h1>
           <p class="ink-2">از این به بعد فضای مشترکتان آماده است. هر کدام هم بخش خصوصی خودتان را دارید.</p>
         </div>
       {:else}
@@ -106,7 +107,7 @@
       </div>
       {#each quick as group}
         <div class="stack-s">
-          <span class="label">{categoryBy[group.cat].emoji} {categoryBy[group.cat].label}</span>
+          <span class="label row" style="gap:6px"><Icon name={categoryBy[group.cat].icon} size={16} /> {categoryBy[group.cat].label}</span>
           <div class="chips wrap">
             {#each group.items as title}
               <button class="chip" class:on={picked[group.cat + '|' + title]} onclick={() => toggle(group.cat, title)}>{title}</button>
@@ -131,8 +132,8 @@
   .dots span.on { background: var(--brand); width: 30px; }
   h1 { margin-bottom: 6px; }
   .avatars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
-  .av { aspect-ratio: 1; border-radius: 14px; border: 2px solid transparent; background: var(--surface); font-size: 24px; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s; }
-  .av.on { border-color: var(--brand); background: var(--brand-soft); transform: scale(1.06); }
+  .av { aspect-ratio: 1; border-radius: 14px; border: 2px solid transparent; background: var(--surface); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s; }
+  .av.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); transform: scale(1.06); }
   .actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .actions.sticky { position: sticky; bottom: 0; padding: 12px 0 calc(8px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 30%); }
   @media (max-width: 380px) { .avatars { grid-template-columns: repeat(6, 1fr); } }

@@ -1,5 +1,6 @@
 <script>
   // Record a memory: photos first (the emotional hook), then the essentials, then your own reaction.
+  import Icon from './Icon.svelte';
   import Sheet from './Sheet.svelte';
   import DateField from './DateField.svelte';
   import PhotoPicker from './PhotoPicker.svelte';
@@ -52,7 +53,7 @@
         if (rating) saved = await api.put(`/memories/${saved.id}/reaction`, { rating, again, note: '' });
       }
       invalidate('/memories', '/plans', '/suggest');
-      toast(memory ? 'خاطره به‌روز شد' : 'خاطره ثبت شد ✨', { type: 'success' });
+      toast(memory ? 'خاطره به‌روز شد' : 'خاطره ثبت شد', { type: 'success' });
       open = false;
       onsaved?.(saved);
       if (!memory) navigate(`/memories/${saved.id}`);
@@ -82,7 +83,7 @@
       {#if rating}
         <div class="segmented fade-in">
           {#each againOptions as o}
-            <button type="button" class:on={again === o.v} onclick={() => (again = o.v)}>{o.emoji} {o.label}</button>
+            <button type="button" class:on={again === o.v} onclick={() => (again = o.v)}><Icon name={o.icon} size={16} /> {o.label}</button>
           {/each}
         </div>
       {/if}
@@ -105,7 +106,7 @@
           <span>نوع فعالیت <span class="hint">(برای پیشنهادهای متنوع‌تر)</span></span>
           <div class="chips wrap">
             {#each Object.entries(kinds).filter(([k]) => k !== 'gesture') as [k, v]}
-              <button type="button" class="chip" class:on={kind === k} onclick={() => (kind = kind === k ? '' : k)}>{v.emoji} {v.label}</button>
+              <button type="button" class="chip" class:on={kind === k} onclick={() => (kind = kind === k ? '' : k)}><Icon name={v.icon} size={16} /> {v.label}</button>
             {/each}
           </div>
         </div>
