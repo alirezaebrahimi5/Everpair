@@ -1,6 +1,6 @@
 <script>
   // Jalali date picker built from native selects: familiar, accessible, and fast on phones.
-  import { isoToJalali, jalaliToIso, jalaliMonths, jalaliMonthLength, todayIso } from '../lib/jalali.js';
+  import { isoToJalali, jalaliToIso, jalaliMonths, jalaliMonthLength, todayIso, addDaysIso } from '../lib/jalali.js';
   import { fa } from '../lib/format.js';
 
   let { value = $bindable(''), label = '', hint = '', past = 80, future = 3, optional = false, quick = [] } = $props();
@@ -21,9 +21,7 @@
   }
 
   function shift(daysOffset) {
-    const d = new Date();
-    d.setDate(d.getDate() + daysOffset);
-    value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    value = addDaysIso(todayIso(), daysOffset);
   }
 </script>
 

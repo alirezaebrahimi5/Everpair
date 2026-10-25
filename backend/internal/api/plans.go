@@ -32,7 +32,7 @@ func scanPlan(row pgx.Row) (Plan, error) {
 	return p, err
 }
 
-// listPlans shows a partner's secret plan only as a teaser: its date, never its details.
+// listPlans shows a partner's upcoming secret plan only as a teaser: its date, never its details.
 func (s *Server) listPlans(w http.ResponseWriter, r *http.Request, u *User) {
 	status := r.URL.Query().Get("status")
 	if !oneOf(status, "planned", "done", "cancelled") {
@@ -49,8 +49,11 @@ func (s *Server) listPlans(w http.ResponseWriter, r *http.Request, u *User) {
 		fail(w, err)
 		return
 	}
+	t := todayDate()
 	for i := range items {
-		if p := &items[i]; p.Secret && p.CreatedBy != u.ID {
+		// A partner's surprise stays masked until it is done or its day has passed.
+		p := &items[i]
+		if p.Secret && p.CreatedBy != u.ID && p.Status == "planned" && (p.ScheduledOn == "" || p.ScheduledOn >= t) {
 			*p = Plan{ID: p.ID, CreatedBy: p.CreatedBy, ScheduledOn: p.ScheduledOn, Secret: true, Masked: true,
 				Status: p.Status, Title: "یک سورپرایز در راه است", CreatedAt: p.CreatedAt}
 		}

@@ -151,7 +151,7 @@ func (s *Server) regenerateInvite(w http.ResponseWriter, r *http.Request, u *Use
 
 // coupleTables lists every table whose rows belong to a couple space.
 var coupleTables = []string{"uploads", "interests", "occasions", "plans", "memories",
-	"idea_feedback", "question_log", "guess_rounds", "rewards"}
+	"idea_feedback", "question_log", "guess_rounds", "rewards", "moods"}
 
 // joinCouple moves a solo user, together with everything they created so far,
 // into their partner's space.
@@ -221,6 +221,7 @@ func (s *Server) leaveCouple(w http.ResponseWriter, r *http.Request, u *User) {
 			`UPDATE idea_feedback SET couple_id=$1 WHERE couple_id=$2 AND user_id=$3`,
 			`DELETE FROM guess_rounds WHERE couple_id=$2 AND (answerer_id=$3 OR guesser_id=$3) AND $1<>''`,
 			`UPDATE rewards SET couple_id=$1 WHERE couple_id=$2 AND created_by=$3`,
+			`UPDATE moods SET couple_id=$1 WHERE couple_id=$2 AND user_id=$3`,
 			`UPDATE users SET couple_id=$1 WHERE id=$3 AND couple_id=$2`,
 		}
 		for _, q := range moves {
@@ -291,6 +292,7 @@ func (s *Server) exportMe(w http.ResponseWriter, r *http.Request, u *User) {
 		"plans":     `SELECT row_to_json(p) FROM plans p WHERE couple_id=$1 AND (created_by=$2 OR NOT secret)`,
 		"memories":  `SELECT row_to_json(m) FROM memories m WHERE couple_id=$1 AND $2<>''`,
 		"reactions": `SELECT row_to_json(x) FROM memory_reactions x WHERE user_id=$2 AND $1<>''`,
+		"moods":     `SELECT row_to_json(x) FROM moods x WHERE user_id=$2 AND $1<>''`,
 	}
 	for key, q := range queries {
 		rows, err := s.db.Query(ctx, q, u.CoupleID, u.ID)

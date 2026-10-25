@@ -33,6 +33,8 @@ The demo couple comes with:
 - occasions and a partner birthday coming up
 - upcoming plans, including a secret one from Ali
 - four memories, each with two photos and reactions from both partners
+- two weeks of moods for both; today Ali shared that he's tired and stressed about a deadline, so Sara's assistant reacts to it
+- past surprises from each partner and a gift Sara already gave
 - saved ideas, agreed game rewards, and two "how well do you know me?" rounds waiting for Sara's guess
 
 The demo photos are CC0 or public-domain images from Wikimedia Commons, embedded in the API binary; sources are listed in [`backend/internal/seed/photos/CREDITS.md`](backend/internal/seed/photos/CREDITS.md).
@@ -68,12 +70,16 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 | Occasions | Birthdays, anniversary and custom dates. Yearly dates repeat on the **Jalali** calendar. Home shows a countdown and offers surprise ideas. |
 | Games | "How well do you know me?" (asynchronous, scored), agreed rewards, and offline pass-and-play cards. |
 | Deep questions | 9 categories, about 50 questions. You can skip any question, save favorites, or stop the session. |
+| Daily assistant | Home opens with today's brief built from both partners' moods, occasions, plans, memories and interests. It suggests a **sentence to say to your partner** (three options, with send/copy/next), a gift, a date that fits both energy levels, a small gesture, tonight's question, a throwback memory, countdowns with prep steps, milestones, and a contextual tip. Every card says why it was chosen. |
+| Mood tracker | One-tap daily check-in: mood, energy, stress, causes and a note. **Shared with your partner only if you turn sharing on.** Includes a two-week chart for both of you. It's a reflection tool, not a diagnosis. |
+| History | Dates and surprises timeline with stats (dates, average rating, days since the last date, surprises given and received). A partner's secret plan is revealed once its day passes. Gifts stay visible only to the giver. |
 | Themes and privacy | 5 couple themes (including dark), data export, unlink, and account deletion. |
 
-Phase 2/3 modules (mood tracker, habits, media library, social gallery, cycle tracking) are not built yet. The schema and suggestion engine are designed so they can be added.
+Remaining phase 2/3 modules (shared habits, media library, social gallery, cycle tracking) are not built yet. The schema and suggestion engine are designed so they can be added.
 
 ## Privacy model
 
+- Calendar days follow Tehran time on both server and client (`APP_TZ` changes the server side).
 - Every query is scoped to the user's couple. Visibility is enforced on the server, never only in the UI.
 - Interests have an `owner` and a `subject`. Notes you write about your partner are always private to you.
 - Uploaded photos are served only to members of the couple they belong to.

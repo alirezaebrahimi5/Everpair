@@ -18,6 +18,8 @@
   import Cards from './routes/Cards.svelte';
   import Settings from './routes/Settings.svelte';
   import Join from './routes/Join.svelte';
+  import Mood from './routes/Mood.svelte';
+  import History from './routes/History.svelte';
 
   loadSession();
 
@@ -34,6 +36,8 @@
     ['/play/questions', Questions, false],
     ['/play/cards', Cards, false],
     ['/settings', Settings, false],
+    ['/mood', Mood, false],
+    ['/history', History, false],
     ['/onboarding', Onboarding, false],
     ['/join/:code', Join, false],
   ];

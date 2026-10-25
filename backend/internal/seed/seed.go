@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"everpair/internal/clock"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
@@ -41,8 +42,7 @@ func newID() string {
 
 // day returns a date relative to today, so the demo always looks current.
 func day(offset int) time.Time {
-	t := time.Now().AddDate(0, 0, offset)
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+	return clock.Today().AddDate(0, 0, offset)
 }
 
 // Demo seeds the demo couple once. It does nothing if the demo accounts already exist.
@@ -158,6 +158,32 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 				exec(`INSERT INTO memory_photos(memory_id,upload_id,position) VALUES ($1,$2,$3)`, id, upload(p, sara), i)
 			}
 		}
+
+		// Two weeks of moods. Ali shares his; today he is tired and stressed about work, so the
+		// assistant has something to respond to. Sara has not checked in today yet.
+		for d := 1; d <= 13; d++ {
+			sm := []int{4, 3, 5, 4, 2, 3, 4, 5, 4, 3, 4, 5, 4}[d-1]
+			exec(`INSERT INTO moods(user_id,couple_id,day,mood,energy,stress,tags,note,shared) VALUES ($1,$2,$3,$4,$5,$6,$7,'',true)`,
+				sara, couple, day(-d), sm, 1+sm%3, (6-sm)%4, []string{[]string{"work", "friends", "sleep", "family"}[d%4]})
+		}
+		for d := 0; d <= 13; d++ {
+			am := []int{2, 3, 4, 4, 3, 5, 4, 3, 2, 4, 5, 4, 3, 4}[d]
+			note := ""
+			if d == 0 {
+				note = "ددلاین پروژه فرداست"
+			}
+			exec(`INSERT INTO moods(user_id,couple_id,day,mood,energy,stress,tags,note,shared) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true)`,
+				ali, couple, day(-d), am, map[bool]int{true: 1, false: 2}[am <= 2], map[bool]int{true: 3, false: 1}[am <= 2],
+				map[bool][]string{true: {"work", "sleep"}, false: {"exercise"}}[am <= 2], note)
+		}
+
+		// Surprise history: past secret plans from each of them, and a gift Sara already gave.
+		exec(`INSERT INTO plans(id,couple_id,created_by,title,idea_id,kind,scheduled_on,budget,setting,notes,secret,status) VALUES
+			($1,$2,$3,'صبحانه سورپرایز در کافه','new-cafe','food',$4,1,'out','',true,'done'),
+			($5,$2,$6,'بلیت کنسرت سنتی','theater','culture',$7,3,'out','',true,'done')`,
+			newID(), couple, sara, day(-33), newID(), ali, day(-52))
+		exec(`INSERT INTO interest_gifts(interest_id,user_id,gifted_at)
+			SELECT id, $2, $3 FROM interests WHERE couple_id=$1 AND title='بازی رومیزی «کاتان»'`, couple, sara, day(-20))
 
 		exec(`INSERT INTO idea_feedback(couple_id,user_id,idea_id,action) VALUES ($1,$2,'stargazing','save'), ($1,$3,'escape-room','save')`, couple, sara, ali)
 		exec(`INSERT INTO rewards(id,couple_id,created_by,title) VALUES ($1,$2,$3,'انتخاب فیلم بعدی'), ($4,$2,$5,'معافیت از ظرف‌شستن')`,

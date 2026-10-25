@@ -128,7 +128,46 @@ import i_check_r from '@phosphor-icons/core/assets/bold/check-bold.svg?raw';
 import i_caret_left_r from '@phosphor-icons/core/assets/bold/caret-left-bold.svg?raw';
 import i_caret_right_r from '@phosphor-icons/core/assets/bold/caret-right-bold.svg?raw';
 
+import i_smiley_sad_d from '@phosphor-icons/core/assets/duotone/smiley-sad-duotone.svg?raw';
+import i_smiley_nervous_d from '@phosphor-icons/core/assets/duotone/smiley-nervous-duotone.svg?raw';
+import i_smiley_wink_d from '@phosphor-icons/core/assets/duotone/smiley-wink-duotone.svg?raw';
+import i_chat_teardrop_text_d from '@phosphor-icons/core/assets/duotone/chat-teardrop-text-duotone.svg?raw';
+import i_clock_counter_clockwise_d from '@phosphor-icons/core/assets/duotone/clock-counter-clockwise-duotone.svg?raw';
+import i_lightbulb_d from '@phosphor-icons/core/assets/duotone/lightbulb-duotone.svg?raw';
+import i_paper_plane_tilt_d from '@phosphor-icons/core/assets/duotone/paper-plane-tilt-duotone.svg?raw';
+import i_chart_line_d from '@phosphor-icons/core/assets/duotone/chart-line-duotone.svg?raw';
+import i_calendar_check_d from '@phosphor-icons/core/assets/duotone/calendar-check-duotone.svg?raw';
+import i_bed_d from '@phosphor-icons/core/assets/duotone/bed-duotone.svg?raw';
+import i_briefcase_d from '@phosphor-icons/core/assets/duotone/briefcase-duotone.svg?raw';
+import i_barbell_d from '@phosphor-icons/core/assets/duotone/barbell-duotone.svg?raw';
+import i_cloud_sun_d from '@phosphor-icons/core/assets/duotone/cloud-sun-duotone.svg?raw';
+import i_users_three_d from '@phosphor-icons/core/assets/duotone/users-three-duotone.svg?raw';
+import i_first_aid_d from '@phosphor-icons/core/assets/duotone/first-aid-duotone.svg?raw';
+import i_graduation_cap_d from '@phosphor-icons/core/assets/duotone/graduation-cap-duotone.svg?raw';
+import i_money_d from '@phosphor-icons/core/assets/duotone/money-duotone.svg?raw';
+import i_drop_d from '@phosphor-icons/core/assets/duotone/drop-duotone.svg?raw';
+import i_quotes_d from '@phosphor-icons/core/assets/duotone/quotes-duotone.svg?raw';
+
 export const icons = {
+  'smiley-sad': { duotone: i_smiley_sad_d },
+  'smiley-nervous': { duotone: i_smiley_nervous_d },
+  'smiley-wink': { duotone: i_smiley_wink_d },
+  'chat-teardrop-text': { duotone: i_chat_teardrop_text_d },
+  'clock-counter-clockwise': { duotone: i_clock_counter_clockwise_d },
+  'lightbulb': { duotone: i_lightbulb_d },
+  'paper-plane-tilt': { duotone: i_paper_plane_tilt_d },
+  'chart-line': { duotone: i_chart_line_d },
+  'calendar-check': { duotone: i_calendar_check_d },
+  'bed': { duotone: i_bed_d },
+  'briefcase': { duotone: i_briefcase_d },
+  'barbell': { duotone: i_barbell_d },
+  'cloud-sun': { duotone: i_cloud_sun_d },
+  'users-three': { duotone: i_users_three_d },
+  'first-aid': { duotone: i_first_aid_d },
+  'graduation-cap': { duotone: i_graduation_cap_d },
+  'money': { duotone: i_money_d },
+  'drop': { duotone: i_drop_d },
+  'quotes': { duotone: i_quotes_d },
   'airplane-tilt': { duotone: i_airplane_tilt_d },
   'arrows-clockwise': { duotone: i_arrows_clockwise_d },
   'baby': { duotone: i_baby_d },

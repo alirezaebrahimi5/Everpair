@@ -73,3 +73,33 @@ export const againOptions = [
   { v: 0, label: 'شاید', icon: 'smiley-meh' },
   { v: -1, label: 'نه دیگه', icon: 'x-circle' },
 ];
+
+export const moods = [
+  { v: 1, label: 'بد', icon: 'smiley-sad', tone: 'sky' },
+  { v: 2, label: 'نه چندان', icon: 'smiley-nervous', tone: 'lilac' },
+  { v: 3, label: 'معمولی', icon: 'smiley-meh', tone: 'butter' },
+  { v: 4, label: 'خوب', icon: 'smiley', tone: 'mint' },
+  { v: 5, label: 'عالی', icon: 'smiley-wink', tone: 'rose' },
+];
+export const moodBy = Object.fromEntries(moods.map((m) => [m.v, m]));
+
+export const stressLevels = [
+  { v: 1, label: 'کم' },
+  { v: 2, label: 'متوسط' },
+  { v: 3, label: 'زیاد' },
+];
+
+export const moodTags = [
+  { key: 'work', label: 'کار', icon: 'briefcase' },
+  { key: 'study', label: 'درس', icon: 'graduation-cap' },
+  { key: 'sleep', label: 'خواب', icon: 'bed' },
+  { key: 'health', label: 'سلامتی', icon: 'first-aid' },
+  { key: 'family', label: 'خانواده', icon: 'users-three' },
+  { key: 'friends', label: 'دوستان', icon: 'users' },
+  { key: 'money', label: 'پول', icon: 'money' },
+  { key: 'exercise', label: 'ورزش', icon: 'barbell' },
+  { key: 'weather', label: 'هوا', icon: 'cloud-sun' },
+  { key: 'us', label: 'رابطه‌مان', icon: 'heart' },
+  { key: 'period', label: 'دوره ماهانه', icon: 'drop' },
+];
+export const moodTagBy = Object.fromEntries(moodTags.map((t) => [t.key, t]));

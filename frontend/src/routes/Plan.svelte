@@ -126,6 +126,7 @@
       <h1>برنامه</h1>
       <p class="sub">ایده بگیرید، برنامه بریزید، هیچ مناسبتی را جا نیندازید</p>
     </div>
+    <a class="btn soft sm" href="/history"><Icon name="clock-counter-clockwise" size={16} /> تاریخچه</a>
   </div>
 
   <div class="segmented" style="margin-bottom: 16px">

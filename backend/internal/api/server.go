@@ -87,6 +87,12 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("GET /api/suggest/today", a(s.suggestToday))
 	mux.Handle("GET /api/suggest/surprise", a(s.suggestSurprise))
 
+	mux.Handle("GET /api/moods", a(s.listMoods))
+	mux.Handle("PUT /api/moods/today", a(s.saveTodayMood))
+	mux.Handle("GET /api/assistant/today", a(s.assistantToday))
+	mux.Handle("POST /api/assistant/feedback", a(s.assistantFeedback))
+	mux.Handle("GET /api/history", a(s.history))
+
 	mux.Handle("GET /api/questions/categories", a(s.questionCategories))
 	mux.Handle("GET /api/questions/next", a(s.nextQuestion))
 	mux.Handle("GET /api/questions/favorites", a(s.favoriteQuestions))

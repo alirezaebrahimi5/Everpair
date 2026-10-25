@@ -339,36 +339,11 @@ func (s *Server) suggestSurprise(w http.ResponseWriter, r *http.Request, u *User
 		tier = 3
 	}
 
-	all, err := s.visibleInterests(r, u, p.ID)
+	items, err := s.rankSurpriseItems(r, u, p, budget)
 	if err != nil {
 		fail(w, err)
 		return
 	}
-	var items []surpriseItem
-	for _, it := range all {
-		if it.GiftedAt != nil || (budget > 0 && it.Price > budget) {
-			continue
-		}
-		si := surpriseItem{Interest: it, Score: float64(it.Priority) * 1.5}
-		if it.OwnerID == u.ID {
-			si.Score += 1
-			si.Reasons = append(si.Reasons, "خودت یادداشتش کرده بودی؛ احتمالاً انتظارش را ندارد")
-		} else {
-			si.Reasons = append(si.Reasons, p.Name+" خودش در فهرست علایقش گذاشته")
-		}
-		if it.Priority == 3 {
-			si.Reasons = append(si.Reasons, "اولویت بالا")
-		}
-		if time.Since(it.CreatedAt) < 30*24*time.Hour {
-			si.Score += 1
-			si.Reasons = append(si.Reasons, "به‌تازگی به آن اشاره شده")
-		}
-		if budget > 0 && it.Price > 0 {
-			si.Reasons = append(si.Reasons, "در محدوده بودجه‌ات")
-		}
-		items = append(items, si)
-	}
-	sort.SliceStable(items, func(i, j int) bool { return items[i].Score > items[j].Score })
 	if len(items) > 6 {
 		items = items[:6]
 	}
@@ -430,4 +405,39 @@ func (s *Server) ideaFeedback(w http.ResponseWriter, r *http.Request, u *User) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// rankSurpriseItems ranks the partner's wishes the user can see (shared items plus the
+// user's own private clues), skipping anything already gifted or over budget.
+func (s *Server) rankSurpriseItems(r *http.Request, u *User, p *User, budget int64) ([]surpriseItem, error) {
+	all, err := s.visibleInterests(r, u, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	var items []surpriseItem
+	for _, it := range all {
+		if it.GiftedAt != nil || (budget > 0 && it.Price > budget) {
+			continue
+		}
+		si := surpriseItem{Interest: it, Score: float64(it.Priority) * 1.5}
+		if it.OwnerID == u.ID {
+			si.Score += 1
+			si.Reasons = append(si.Reasons, "خودت یادداشتش کرده بودی؛ احتمالاً انتظارش را ندارد")
+		} else {
+			si.Reasons = append(si.Reasons, p.Name+" خودش در فهرست علایقش گذاشته")
+		}
+		if it.Priority == 3 {
+			si.Reasons = append(si.Reasons, "اولویت بالا")
+		}
+		if time.Since(it.CreatedAt) < 30*24*time.Hour {
+			si.Score += 1
+			si.Reasons = append(si.Reasons, "به‌تازگی به آن اشاره شده")
+		}
+		if budget > 0 && it.Price > 0 {
+			si.Reasons = append(si.Reasons, "در محدوده بودجه‌ات")
+		}
+		items = append(items, si)
+	}
+	sort.SliceStable(items, func(i, j int) bool { return items[i].Score > items[j].Score })
+	return items, nil
 }

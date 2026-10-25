@@ -72,7 +72,14 @@ export function jalaliToIso(jy, jm, jd) {
   return isoFromParts(y, m, d);
 }
 
+// "Today" follows Tehran time, matching the server, so both sides agree on the calendar day.
+const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' });
+
 export function todayIso() {
-  const t = new Date();
-  return isoFromParts(t.getFullYear(), t.getMonth() + 1, t.getDate());
+  return dayFormat.format(new Date());
+}
+
+export function addDaysIso(iso, days) {
+  const [y, m, d] = partsFromIso(iso);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
