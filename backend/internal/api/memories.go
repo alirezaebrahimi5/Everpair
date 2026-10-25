@@ -179,6 +179,10 @@ func (s *Server) createMemory(w http.ResponseWriter, r *http.Request, u *User) {
 		return
 	}
 	ctx := r.Context()
+	if err := s.checkLimit(ctx, u, "memories"); err != nil {
+		fail(w, err)
+		return
+	}
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `INSERT INTO memories(id, couple_id, created_by, title, happened_on, place, cost, kind, idea_id, story)
 			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,

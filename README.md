@@ -36,6 +36,7 @@ The demo couple comes with:
 - two weeks of moods for both; today Ali shared that he's tired and stressed about a deadline, so Sara's assistant reacts to it
 - Sara tracks her cycle and shares it: today she's in her PMS window with the period due in two days, so Ali's assistant suggests her comforts (chocolate, orange juice, chocolate milk) and gentler plans
 - past surprises from each partner and a gift Sara already gave
+- three growth goals with six weeks of check-ins from both (visible after upgrading to Pro)
 - saved ideas, agreed game rewards, and two "how well do you know me?" rounds waiting for Sara's guess
 
 The demo photos are CC0 or public-domain images from Wikimedia Commons, embedded in the API binary; sources are listed in [`backend/internal/seed/photos/CREDITS.md`](backend/internal/seed/photos/CREDITS.md).
@@ -77,7 +78,7 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 | History | Dates and surprises timeline with stats (dates, average rating, days since the last date, surprises given and received). A partner's secret plan is revealed once its day passes. Gifts stay visible only to the giver. |
 | Themes and privacy | 5 couple themes (including dark), data export, unlink, and account deletion. |
 
-Remaining phase 2/3 modules (shared habits, media library, social gallery) are not built yet. The schema and suggestion engine are designed so they can be added.
+Remaining phase 2/3 modules (media library, social gallery) are not built yet. The schema and suggestion engine are designed so they can be added.
 
 ## Everpair Pro
 
@@ -85,7 +86,11 @@ One subscription per couple: whichever partner buys it, both get Pro.
 
 | | Free | Pro |
 |---|---|---|
-| Interests, memories, occasions, plans, mood check-in | Yes | Yes |
+| Interests | 30 per person | Unlimited |
+| Memories | 20 | Unlimited |
+| Open plans | 5 at a time | Unlimited |
+| Occasions, mood check-in, cycle tracker | Yes | Yes |
+| Growth & habits (باهم رشد کنیم) | No | Shared goals, check-ins with photo and note, weekly progress for both, 8-week chart, milestones, assistant nudges |
 | Daily assistant | Check-in, partner's mood, one sentence, events, tip | Everything: three sentences, gift, date, gesture, throwback |
 | Surprise assistant | Best match of each kind | Full lists |
 | Dates and surprises history | No | Yes |
@@ -97,7 +102,7 @@ One subscription per couple: whichever partner buys it, both get Pro.
 
 Plans: monthly 149,000 toman, yearly 990,000 toman (about 45% cheaper).
 
-Limits are enforced by the API: a locked request returns HTTP 402 with `code: "pro_required:<feature>"`, and the app opens the upgrade sheet for that feature.
+Free users see a small usage counter (for example «۹ از ۳۰») that opens the upgrade sheet. Limits are enforced by the API: a locked request returns HTTP 402 with `code: "pro_required:<feature>"`, and the app opens the upgrade sheet for that feature.
 
 **Payments are mocked in this version.** With `BILLING_MODE=mock` (the default), tapping pay completes instantly, records a `MOCK-…` receipt and extends Pro. No money moves and no card details are asked for. A real gateway (for example ZarinPal) would replace the `checkout` handler in `backend/internal/api/billing.go`. The demo couple starts on the free plan, so you can try the purchase flow.
 

@@ -53,7 +53,7 @@
         saved = await api.post('/memories', { ...body, photo_ids: photos, plan_id: plan?.id ?? '', idea_id: plan?.idea_id ?? '' });
         if (rating) saved = await api.put(`/memories/${saved.id}/reaction`, { rating, again, note: '' });
       }
-      invalidate('/memories', '/plans', '/suggest');
+      invalidate('/memories', '/plans', '/suggest', '/billing');
       toast(memory ? 'خاطره به‌روز شد' : 'خاطره ثبت شد', { type: 'success' });
       open = false;
       onsaved?.(saved);

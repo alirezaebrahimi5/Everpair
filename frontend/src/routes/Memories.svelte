@@ -6,6 +6,7 @@
   import { session, route, query } from '../lib/state.svelte.js';
   import { jDate, jMonthYear, fa } from '../lib/format.js';
   import { kinds } from '../lib/constants.js';
+  import UsageMeter from '../components/UsageMeter.svelte';
   import Pips from '../components/Pips.svelte';
   import Fab from '../components/Fab.svelte';
 
@@ -33,6 +34,7 @@
     <div>
       <h1>خاطرات</h1>
       <p class="sub">{list.data?.length ? `${fa(list.data.length)} لحظه ثبت‌شده` : 'دفتر خاطرات مشترک شما'}</p>
+      <UsageMeter kind="memories" label="خاطره رایگان" />
     </div>
     {#if list.data?.length}
       <div class="segmented view-toggle">

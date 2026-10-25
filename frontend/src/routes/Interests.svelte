@@ -6,6 +6,7 @@
   import { api, fileUrl } from '../lib/api.js';
   import { session, route, navigate, query, mutate, invalidate, confirmDialog, toast, toastError } from '../lib/state.svelte.js';
   import { categories, categoryBy } from '../lib/constants.js';
+  import UsageMeter from '../components/UsageMeter.svelte';
   import { toman, timeAgo } from '../lib/format.js';
   import IconTile from '../components/IconTile.svelte';
   import Pips from '../components/Pips.svelte';
@@ -80,6 +81,7 @@
     <div>
       <h1>علایق</h1>
       <p class="sub">{tab === 'me' ? 'چیزهایی که دوست داری' : `آنچه ${session.partner?.name} دوست دارد`}</p>
+      <UsageMeter kind="interests" label="مورد رایگان تو" />
     </div>
     {#if tab === 'partner' && session.partner}
       <a class="btn soft sm" href="/surprise"><Icon name="gift" size={16} /> دستیار سورپرایز</a>

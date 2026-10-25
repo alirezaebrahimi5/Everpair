@@ -147,6 +147,10 @@ func (s *Server) createInterest(w http.ResponseWriter, r *http.Request, u *User)
 		fail(w, err)
 		return
 	}
+	if err := s.checkLimit(r.Context(), u, "interests"); err != nil {
+		fail(w, err)
+		return
+	}
 	it := Interest{ID: newID(), OwnerID: u.ID, SubjectID: u.ID, Priority: 2, Visibility: "shared", CreatedAt: time.Now()}
 	if in.Subject == "partner" {
 		p, err := s.partnerOf(r.Context(), u)

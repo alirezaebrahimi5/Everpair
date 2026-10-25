@@ -166,7 +166,7 @@ func (s *Server) regenerateInvite(w http.ResponseWriter, r *http.Request, u *Use
 
 // coupleTables lists every table whose rows belong to a couple space.
 var coupleTables = []string{"uploads", "interests", "occasions", "plans", "memories",
-	"idea_feedback", "question_log", "guess_rounds", "rewards", "moods"}
+	"idea_feedback", "question_log", "guess_rounds", "rewards", "moods", "goals"}
 
 // joinCouple moves a solo user, together with everything they created so far,
 // into their partner's space.

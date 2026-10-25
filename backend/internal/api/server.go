@@ -101,6 +101,14 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("PUT /api/cycle/today", a(s.saveCycleDay))
 	mux.Handle("DELETE /api/cycle/periods/{id}", a(s.deletePeriod))
 
+	mux.Handle("GET /api/goals", a(s.listGoals))
+	mux.Handle("POST /api/goals", a(s.createGoal))
+	mux.Handle("GET /api/goals/{id}", a(s.getGoal))
+	mux.Handle("PATCH /api/goals/{id}", a(s.updateGoal))
+	mux.Handle("DELETE /api/goals/{id}", a(s.deleteGoal))
+	mux.Handle("POST /api/goals/{id}/checkins", a(s.checkinGoal))
+	mux.Handle("DELETE /api/goals/{id}/checkins/{cid}", a(s.deleteCheckin))
+
 	mux.Handle("GET /api/billing", a(s.billing))
 	mux.Handle("POST /api/billing/checkout", a(s.checkout))
 	mux.Handle("POST /api/billing/cancel", a(s.cancelRenewal))

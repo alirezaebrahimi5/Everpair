@@ -131,6 +131,10 @@ func (s *Server) createPlan(w http.ResponseWriter, r *http.Request, u *User) {
 		fail(w, err)
 		return
 	}
+	if err := s.checkLimit(r.Context(), u, "plans"); err != nil {
+		fail(w, err)
+		return
+	}
 	p := Plan{ID: newID(), CreatedBy: u.ID, Budget: 1, Setting: "out", Status: "planned", CreatedAt: time.Now()}
 	if err := in.apply(&p); err != nil {
 		fail(w, err)

@@ -181,7 +181,17 @@ import i_bread_d from '@phosphor-icons/core/assets/duotone/bread-duotone.svg?raw
 import i_orange_d from '@phosphor-icons/core/assets/duotone/orange-duotone.svg?raw';
 import i_person_simple_walk_d from '@phosphor-icons/core/assets/duotone/person-simple-walk-duotone.svg?raw';
 
+import i_medal_d from '@phosphor-icons/core/assets/duotone/medal-duotone.svg?raw';
+import i_flag_d from '@phosphor-icons/core/assets/duotone/flag-duotone.svg?raw';
+import i_trend_up_d from '@phosphor-icons/core/assets/duotone/trend-up-duotone.svg?raw';
+
+import i_infinity_d from '@phosphor-icons/core/assets/duotone/infinity-duotone.svg?raw';
+
 export const icons = {
+  'infinity': { duotone: i_infinity_d },
+  'medal': { duotone: i_medal_d },
+  'flag': { duotone: i_flag_d },
+  'trend-up': { duotone: i_trend_up_d },
   'jar': { duotone: i_jar_d },
   'shower': { duotone: i_shower_d },
   'pill': { duotone: i_pill_d },

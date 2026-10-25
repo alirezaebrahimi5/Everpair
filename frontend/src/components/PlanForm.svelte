@@ -35,7 +35,7 @@
       const body = { title, scheduled_on, budget, setting, secret, notes };
       if (idea && !plan) body.idea_id = idea.id;
       const saved = plan ? await api.patch(`/plans/${plan.id}`, body) : await api.post('/plans', body);
-      invalidate('/plans', '/suggest');
+      invalidate('/plans', '/suggest', '/billing');
       toast(plan ? 'برنامه به‌روز شد' : secret ? 'سورپرایز ثبت شد' : 'به برنامه‌ها اضافه شد', { type: 'success' });
       open = false;
       onsaved?.(saved);

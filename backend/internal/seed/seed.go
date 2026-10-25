@@ -186,6 +186,29 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 		}
 		exec(`INSERT INTO cycle_days(user_id, day, flow, symptoms) VALUES ($1,$2,0,'{fatigue,cravings,mood_swings}')`, sara, day(0))
 
+		// Growth goals with six weeks of check-ins from both (visible once the couple has Pro).
+		type goal struct {
+			title, icon, cadence string
+			target               int
+			sara, ali            []int // days ago
+		}
+		for _, g := range []goal{
+			{"هر هفته یک غذای جدید", "cooking-pot", "weekly", 1, []int{3, 10, 17, 31, 38}, []int{3, 10, 17, 24, 31, 38}},
+			{"پیاده‌روی ۳ بار در هفته", "person-simple-walk", "weekly", 3, []int{1, 4, 8, 9, 12, 15, 16, 22, 29, 30}, []int{1, 8, 9, 15, 22, 23, 29}},
+			{"روزی ۱۰ صفحه کتاب", "book-open", "daily", 1, []int{1, 2, 3, 5, 6, 8, 9, 10, 13}, []int{2, 3, 6, 9, 10}},
+		} {
+			id := newID()
+			exec(`INSERT INTO goals(id, couple_id, created_by, title, icon, cadence, target, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+				id, couple, sara, g.title, g.icon, g.cadence, g.target, day(-45))
+			for who, days := range map[string][]int{sara: g.sara, ali: g.ali} {
+				for _, d := range days {
+					exec(`INSERT INTO goal_checkins(id, goal_id, user_id, day, rating) VALUES ($1,$2,$3,$4,$5)`, newID(), id, who, day(-d), 4+d%2)
+				}
+			}
+		}
+		exec(`UPDATE goal_checkins SET note='پاستای خامه‌ای قارچ؛ علی گفت بهترین غذای این ماه بود!' WHERE user_id=$1 AND day=$2 AND rating>0
+			AND goal_id IN (SELECT id FROM goals WHERE couple_id=$3 AND icon='cooking-pot')`, sara, day(-3), couple)
+
 		// Surprise history: past secret plans from each of them, and a gift Sara already gave.
 		exec(`INSERT INTO plans(id,couple_id,created_by,title,idea_id,kind,scheduled_on,budget,setting,notes,secret,status) VALUES
 			($1,$2,$3,'صبحانه سورپرایز در کافه','new-cafe','food',$4,1,'out','',true,'done'),

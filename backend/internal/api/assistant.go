@@ -626,6 +626,34 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 	}
 
 	cards = append(cards, b.myCycleCards()...)
+
+	// Growth goals (Pro): one gentle nudge for a goal that still needs a check-in.
+	if s.isPro(ctx, u) {
+		goals, err := s.loadGoals(ctx, u, "", false)
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		daysLeft := 7 - daysBetween(weekStart(b.today), b.today)
+		for _, g := range goals {
+			done := g.Progress[u.ID]
+			if done >= g.Target || (g.Cadence == "weekly" && daysLeft > 3) {
+				continue
+			}
+			text := "امروز هنوز ثبت نشده؛ یک قدم کوچک هم حساب است."
+			title := "امروز: " + g.Title
+			if g.Cadence == "weekly" {
+				title = "این هفته: " + g.Title
+				text = fmt.Sprintf("%s از %s بار انجام شده و %s روز تا پایان هفته مانده. اگر نشد هم اشکالی ندارد.", fa(done), fa(g.Target), fa(daysLeft))
+			}
+			if b.p != nil && g.Progress[b.p.ID] > done {
+				text += " " + b.p.Name + " این هفته جلوتر است؛ با هم انجامش دهید."
+			}
+			cards = append(cards, Card{Type: "goal", Key: "goal:" + g.ID, Icon: g.Icon, Tone: "mint", prio: 52,
+				Title: title, Text: text, Action: &CardAction{"باهم رشد کنیم", "/goals/" + g.ID}})
+			break
+		}
+	}
 	cards = append(cards, b.tipCard())
 
 	// Free plan: the check-in, partner mood, one sentence, events and a tip. The rest is Pro.

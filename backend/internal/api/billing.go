@@ -26,6 +26,47 @@ var planOffers = []PlanOffer{
 	{ID: "yearly", Title: "سالانه", Price: 990_000, Months: 12, Monthly: 82_500, Badge: "۴۵٪ صرفه‌جویی"},
 }
 
+// Free plan limits; Pro is unlimited. Interests count per person, the rest per couple.
+const (
+	freeInterestsPerUser = 30
+	freeMemories         = 20
+	freeOpenPlans        = 5
+)
+
+type Usage struct {
+	Interests int `json:"interests"`
+	Memories  int `json:"memories"`
+	OpenPlans int `json:"open_plans"`
+}
+
+func (s *Server) usage(ctx context.Context, u *User) (Usage, error) {
+	var us Usage
+	err := s.db.QueryRow(ctx, `SELECT
+		(SELECT count(*) FROM interests WHERE owner_id=$2),
+		(SELECT count(*) FROM memories WHERE couple_id=$1),
+		(SELECT count(*) FROM plans WHERE couple_id=$1 AND status='planned')`, u.CoupleID, u.ID).
+		Scan(&us.Interests, &us.Memories, &us.OpenPlans)
+	return us, err
+}
+
+// checkLimit returns a pro_required error when a free couple is at the limit for feature.
+func (s *Server) checkLimit(ctx context.Context, u *User, feature string) error {
+	if s.isPro(ctx, u) {
+		return nil
+	}
+	us, err := s.usage(ctx, u)
+	if err != nil {
+		return err
+	}
+	switch {
+	case feature == "interests" && us.Interests >= freeInterestsPerUser,
+		feature == "memories" && us.Memories >= freeMemories,
+		feature == "plans" && us.OpenPlans >= freeOpenPlans:
+		return proRequired(feature)
+	}
+	return nil
+}
+
 type ProStatus struct {
 	Active    bool       `json:"active"`
 	Until     *time.Time `json:"until"`
@@ -74,7 +115,14 @@ func (s *Server) billing(w http.ResponseWriter, r *http.Request, u *User) {
 		fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"mode": s.cfg.BillingMode, "plans": planOffers, "pro": pro, "payments": payments})
+	us, err := s.usage(ctx, u)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	limits := map[string]int{"interests": freeInterestsPerUser, "memories": freeMemories, "open_plans": freeOpenPlans}
+	writeJSON(w, http.StatusOK, map[string]any{"mode": s.cfg.BillingMode, "plans": planOffers, "pro": pro, "payments": payments,
+		"usage": us, "limits": limits})
 }
 
 // checkout charges the chosen plan and extends Pro from today or from the current end date.

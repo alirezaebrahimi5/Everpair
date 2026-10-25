@@ -30,3 +30,12 @@ func TestJalaliRoundTrip(t *testing.T) {
 		t.Error("leap year month length wrong")
 	}
 }
+
+func TestWeekStartsSaturday(t *testing.T) {
+	for _, tc := range [][2]string{{"2026-10-24", "2026-10-24"}, {"2026-10-25", "2026-10-24"}, {"2026-10-30", "2026-10-24"}, {"2026-10-31", "2026-10-31"}} {
+		d, _ := time.Parse("2006-01-02", tc[0])
+		if got := weekStart(d).Format("2006-01-02"); got != tc[1] {
+			t.Errorf("weekStart(%s) = %s, want %s", tc[0], got, tc[1])
+		}
+	}
+}

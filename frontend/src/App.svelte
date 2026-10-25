@@ -22,6 +22,8 @@
   import Mood from './routes/Mood.svelte';
   import History from './routes/History.svelte';
   import Cycle from './routes/Cycle.svelte';
+  import Goals from './routes/Goals.svelte';
+  import GoalDetail from './routes/GoalDetail.svelte';
 
   loadSession();
 
@@ -41,6 +43,8 @@
     ['/mood', Mood, false],
     ['/history', History, false],
     ['/cycle', Cycle, false],
+    ['/goals', Goals, false],
+    ['/goals/:id', GoalDetail, false],
     ['/onboarding', Onboarding, false],
     ['/join/:code', Join, false],
   ];

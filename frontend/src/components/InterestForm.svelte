@@ -48,7 +48,7 @@
       };
       if (item) await api.patch(`/interests/${item.id}`, body);
       else await api.post('/interests', { ...body, subject });
-      invalidate('/interests', '/suggest');
+      invalidate('/interests', '/suggest', '/billing');
       toast(item ? 'ذخیره شد' : forPartner ? 'یادداشت سورپرایز ذخیره شد' : 'به علایقت اضافه شد', { type: 'success' });
       open = false;
       onsaved?.();

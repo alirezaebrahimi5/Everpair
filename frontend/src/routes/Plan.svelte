@@ -12,6 +12,7 @@
   import { jDate, relDays, daysBetween, fa } from '../lib/format.js';
   import { todayIso } from '../lib/jalali.js';
   import { upcoming } from '../lib/occasions.js';
+  import UsageMeter from '../components/UsageMeter.svelte';
   import IconTile from '../components/IconTile.svelte';
   import Fab from '../components/Fab.svelte';
 
@@ -166,6 +167,7 @@
     </div>
   {:else if tab === 'plans'}
     <div class="stack">
+      <UsageMeter kind="open_plans" label="برنامه باز رایگان" />
       {#if plans?.loading && !plans?.data}
         <div class="skeleton" style="height: 120px"></div>
       {:else if !plans?.data?.length}

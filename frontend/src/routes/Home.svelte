@@ -112,6 +112,11 @@
       <b>حال و هوا</b>
       <span class="muted small">روند حال دو هفته اخیر</span>
     </a>
+    <a href="/goals" class="card tile tap">
+      <IconTile icon="plant" tone="mint" class="t-icon" />
+      <b class="row" style="gap: 6px">باهم رشد کنیم {#if !session.couple?.pro?.active}<ProBadge />{/if}</b>
+      <span class="muted small">هدف‌ها و عادت‌های مشترک</span>
+    </a>
     {#if session.me.gender === 'female' || session.partner?.gender === 'female'}
       <a href="/cycle" class="card tile tap">
         <IconTile icon="calendar-dots" tone="rose" class="t-icon" />

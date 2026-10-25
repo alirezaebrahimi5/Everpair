@@ -106,6 +106,8 @@ export const moodTagBy = Object.fromEntries(moodTags.map((t) => [t.key, t]));
 
 // What Everpair Pro adds; shown on the upgrade sheet. `feature` matches the server's pro_required code.
 export const proFeatures = [
+  { feature: 'goals', icon: 'plant', title: 'باهم رشد کنیم', text: 'هدف‌ها و عادت‌های مشترک، پیشرفت هر دو نفر، عکس و یادداشت و نقطه‌های عطف' },
+  { feature: 'limits', icon: 'infinity', title: 'بدون محدودیت', text: 'علایق، خاطرات و برنامه‌های باز نامحدود (رایگان: ۳۰ علاقه، ۲۰ خاطره، ۵ برنامه باز)' },
   { feature: 'assistant', icon: 'sparkle', title: 'دستیار کامل روزانه', text: 'سه جمله برای پارتنرت، ایده هدیه، دیت متناسب با حال هر دو، کار کوچک و مرور خاطره‌ها' },
   { feature: 'surprise', icon: 'gift', title: 'دستیار سورپرایز کامل', text: 'همه ایده‌های هدیه، تجربه‌های مشترک و کارهای کوچک، با فیلتر بودجه' },
   { feature: 'history', icon: 'clock-counter-clockwise', title: 'تاریخچه دیت‌ها و سورپرایزها', text: 'آمار، خط زمانی دیت‌ها و سورپرایزهایی که برای هم داشتید' },
@@ -222,3 +224,20 @@ export const cyclePhases = {
   normal: { label: 'روزهای عادی', tone: 'mint', icon: 'flower-lotus' },
   unknown: { label: 'نامشخص', tone: 'brand', icon: 'calendar-dots' },
 };
+
+// Shared growth goals: ready-made templates and the icons a custom goal can use.
+export const goalTemplates = [
+  { title: 'هر هفته یک غذای جدید', icon: 'cooking-pot', cadence: 'weekly', target: 1 },
+  { title: 'پیاده‌روی ۳ بار در هفته', icon: 'person-simple-walk', cadence: 'weekly', target: 3 },
+  { title: 'روزی ۱۰ صفحه کتاب', icon: 'book-open', cadence: 'daily', target: 1 },
+  { title: 'تمرین زبان ۴ بار در هفته', icon: 'translate', cadence: 'weekly', target: 4 },
+  { title: 'ورزش دونفره ۲ بار در هفته', icon: 'barbell', cadence: 'weekly', target: 2 },
+  { title: 'مدیتیشن روزانه ۱۰ دقیقه', icon: 'flower-lotus', cadence: 'daily', target: 1 },
+  { title: 'نقاشی آخر هفته', icon: 'paint-brush-broad', cadence: 'weekly', target: 1 },
+  { title: 'عکاسی هفتگی از یک سوژه تازه', icon: 'camera', cadence: 'weekly', target: 1 },
+  { title: 'دوچرخه‌سواری هفتگی', icon: 'bicycle', cadence: 'weekly', target: 1 },
+  { title: 'یک شب در هفته بدون گوشی', icon: 'heart', cadence: 'weekly', target: 1 },
+  { title: 'نگهداری از گیاه‌ها', icon: 'plant', cadence: 'weekly', target: 2 },
+  { title: 'تمرین ساز یا آواز', icon: 'music-notes', cadence: 'weekly', target: 3 },
+];
+export const goalIcons = ['plant', 'cooking-pot', 'person-simple-walk', 'book-open', 'translate', 'barbell', 'flower-lotus', 'paint-brush-broad', 'camera', 'bicycle', 'music-notes', 'heart', 'bowl-steam', 'palette', 'sparkle', 'flag'];
