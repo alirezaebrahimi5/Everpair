@@ -2,13 +2,10 @@
 package seed
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
+	"embed"
 	"fmt"
-	"image"
-	"image/color"
-	"image/jpeg"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -25,6 +22,11 @@ const (
 	AliEmail  = "ali@everpair.demo"
 	Password  = "everpair123"
 )
+
+// CC0 / public-domain photos from Wikimedia Commons; see photos/CREDITS.md.
+//
+//go:embed photos/*.jpg
+var photoFS embed.FS
 
 const idAlphabet = "abcdefghijkmnpqrstuvwxyz23456789"
 
@@ -57,13 +59,30 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 		return err
 	}
 
-	var photos []string
+	var written []string
 	err = pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		couple, sara, ali := newID(), newID(), newID()
 		exec := func(sql string, args ...any) {
 			if err == nil {
 				_, err = tx.Exec(ctx, sql, args...)
 			}
+		}
+		// upload copies an embedded photo into the upload store and returns its id.
+		upload := func(name, owner string) string {
+			if err != nil || name == "" {
+				return ""
+			}
+			var data []byte
+			if data, err = photoFS.ReadFile("photos/" + name + ".jpg"); err != nil {
+				return ""
+			}
+			id := newID()
+			if err = os.WriteFile(filepath.Join(uploadDir, id), data, 0o644); err != nil {
+				return ""
+			}
+			written = append(written, id)
+			exec(`INSERT INTO uploads(id,couple_id,owner_id,mime,size) VALUES ($1,$2,$3,'image/jpeg',$4)`, id, couple, owner, len(data))
+			return id
 		}
 
 		exec(`INSERT INTO couples(id, invite_code, anniversary, theme) VALUES ($1,'DEMO42',$2,'rose')`, couple, day(-3*365-40))
@@ -73,30 +92,30 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 
 		// Interests: each person's wishlist (shared + private) and Sara's secret clues about Ali.
 		type interest struct {
-			owner, subject, cat, title, note, link, vis string
-			prio                                        int
-			price                                       int64
+			owner, subject, cat, title, note, link, vis, photo string
+			prio                                               int
+			price                                              int64
 		}
 		for _, it := range []interest{
-			{sara, sara, "flower", "رز صورتی", "دسته‌گل کوچک، بدون کاغذ کادوی براق", "", "shared", 3, 450_000},
-			{sara, sara, "book", "کتاب «بلندی‌های بادگیر»", "نسخه جلد سخت با ترجمه خوب", "https://www.iranketab.ir", "shared", 2, 380_000},
-			{sara, sara, "cafe", "کافه لمیز", "می‌خواهم کیک هویجش را امتحان کنم", "", "shared", 2, 0},
-			{sara, sara, "hobby", "کلاس سفالگری", "یک جلسه آزمایشی دونفره", "", "shared", 3, 1_800_000},
-			{sara, sara, "travel", "سفر به ماسوله", "پاییز، وقتی مه دارد", "", "shared", 2, 0},
-			{sara, sara, "music", "کنسرت همایون شجریان", "", "", "shared", 1, 3_500_000},
-			{sara, sara, "gift", "عطر گل یاس", "فعلاً برای خودم نگه می‌دارم", "", "private", 2, 2_200_000},
-			{ali, ali, "book", "کتاب «ملت عشق»", "نسخه جلد سخت", "https://www.iranketab.ir", "shared", 3, 350_000},
-			{ali, ali, "music", "صفحه وینیل پینک فلوید", "آلبوم The Dark Side of the Moon", "", "shared", 2, 2_500_000},
-			{ali, ali, "game", "بازی رومیزی «کاتان»", "", "", "shared", 2, 1_200_000},
-			{ali, ali, "food", "سوشی", "سالمون، بدون واسابی زیاد", "", "shared", 3, 0},
-			{ali, ali, "fun", "اتاق فرار ترسناک", "", "", "shared", 1, 600_000},
-			{ali, ali, "gift", "ساعت هوشمند", "هنوز مطمئن نیستم", "", "private", 1, 9_000_000},
-			{sara, ali, "flower", "آفتابگردان", "گفت آفتابگردان حالش را خوب می‌کند", "", "private", 2, 300_000},
-			{sara, ali, "gift", "کیف پول چرمی قهوه‌ای", "کیف فعلی‌اش پاره شده؛ خودش نگفته", "", "private", 3, 1_500_000},
+			{sara, sara, "flower", "رز صورتی", "دسته‌گل کوچک، بدون کاغذ کادوی براق", "", "shared", "rose-bouquet", 3, 450_000},
+			{sara, sara, "book", "کتاب «بلندی‌های بادگیر»", "نسخه جلد سخت با ترجمه خوب", "https://www.iranketab.ir", "shared", "old-book", 2, 380_000},
+			{sara, sara, "cafe", "کافه لمیز", "می‌خواهم کیک گردویش را امتحان کنم", "", "shared", "carrot-cake", 2, 0},
+			{sara, sara, "hobby", "کلاس سفالگری", "یک جلسه آزمایشی دونفره", "", "shared", "pottery", 3, 1_800_000},
+			{sara, sara, "travel", "سفر به ماسوله", "پاییز، وقتی مه دارد", "", "shared", "masuleh", 2, 0},
+			{sara, sara, "music", "کنسرت همایون شجریان", "", "", "shared", "concert", 1, 3_500_000},
+			{sara, sara, "gift", "عطر گل یاس", "فعلاً برای خودم نگه می‌دارم", "", "private", "", 2, 2_200_000},
+			{ali, ali, "book", "کتاب «ملت عشق»", "نسخه جلد سخت", "https://www.iranketab.ir", "shared", "books", 3, 350_000},
+			{ali, ali, "music", "صفحه وینیل پینک فلوید", "آلبوم The Dark Side of the Moon", "", "shared", "vinyl", 2, 2_500_000},
+			{ali, ali, "game", "بازی رومیزی «کاتان»", "", "", "shared", "board-game", 2, 1_200_000},
+			{ali, ali, "food", "سوشی", "سالمون، بدون واسابی زیاد", "", "shared", "sushi", 3, 0},
+			{ali, ali, "fun", "اتاق فرار ترسناک", "", "", "shared", "padlock", 1, 600_000},
+			{ali, ali, "gift", "ساعت هوشمند", "هنوز مطمئن نیستم", "", "private", "smartwatch", 1, 9_000_000},
+			{sara, ali, "flower", "آفتابگردان", "گفت آفتابگردان حالش را خوب می‌کند", "", "private", "sunflower", 2, 300_000},
+			{sara, ali, "gift", "کیف پول چرمی قهوه‌ای", "کیف فعلی‌اش پاره شده؛ خودش نگفته", "", "private", "", 3, 1_500_000},
 		} {
-			exec(`INSERT INTO interests(id,couple_id,owner_id,subject_id,category,title,note,link,priority,price,visibility)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-				newID(), couple, it.owner, it.subject, it.cat, it.title, it.note, it.link, it.prio, it.price, it.vis)
+			exec(`INSERT INTO interests(id,couple_id,owner_id,subject_id,category,title,note,link,priority,price,visibility,image_id)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+				newID(), couple, it.owner, it.subject, it.cat, it.title, it.note, it.link, it.prio, it.price, it.vis, upload(it.photo, it.owner))
 		}
 
 		exec(`INSERT INTO occasions(id,couple_id,created_by,title,kind,date,yearly,secret) VALUES
@@ -111,23 +130,23 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 			($8,$2,$3,'پیک‌نیک غروب در پارک','picnic','outdoor',$9,1,'out','',false)`,
 			newID(), couple, sara, day(3), newID(), ali, day(6), newID(), day(12))
 
-		// Memories with generated photos and both partners' reactions.
+		// Memories with photos and both partners' reactions: [rating, again].
 		type memory struct {
 			title, place, kind, idea, story string
 			daysAgo                         int
 			cost                            int64
-			colors                          [2]color.RGBA
-			sara, ali                       [2]int // rating, again
+			photos                          []string
+			sara, ali                       [2]int
 		}
 		for _, m := range []memory{
 			{"قدم‌زدن در دربند", "دربند، تهران", "outdoor", "nature-hike", "باران گرفت و زیر سایبان یک چایخانه پناه گرفتیم. بهترین چای عمرمان بود.", 9, 350_000,
-				[2]color.RGBA{{0xa9, 0xc4, 0xae, 255}, {0x4f, 0x72, 0x59, 255}}, [2]int{5, 1}, [2]int{4, 1}},
+				[]string{"mountain-trail", "tea-house"}, [2]int{5, 1}, [2]int{4, 1}},
 			{"اولین کلاس سفالگری", "کارگاه سفال گلستان", "creative", "pottery-workshop", "لیوان علی کج شد ولی گفتیم همین‌طوری قشنگ‌تر است.", 24, 1_800_000,
-				[2]color.RGBA{{0xe8, 0xc3, 0x9e, 255}, {0x9b, 0x6a, 0x45, 255}}, [2]int{5, 1}, [2]int{5, 1}},
+				[]string{"pottery", "ceramic-cups"}, [2]int{5, 1}, [2]int{5, 1}},
 			{"شب فیلم خانگی", "خانه", "home", "movie-marathon", "سه فیلم میازاکی پشت سر هم، با پاپ‌کورن کاراملی.", 40, 0,
-				[2]color.RGBA{{0xb8, 0xac, 0xd8, 255}, {0x5d, 0x4e, 0x8c, 255}}, [2]int{4, 0}, [2]int{3, 0}},
+				[]string{"popcorn", "movie-night"}, [2]int{4, 0}, [2]int{3, 0}},
 			{"کافه کتاب انقلاب", "خیابان انقلاب", "food", "bookstore-date", "برای هم کتاب انتخاب کردیم بدون اینکه دیگری ببیند.", 61, 420_000,
-				[2]color.RGBA{{0xd9, 0xb8, 0xae, 255}, {0x8b, 0x5e, 0x54, 255}}, [2]int{5, 1}, [2]int{4, 0}},
+				[]string{"bookstore", "cafe-books"}, [2]int{5, 1}, [2]int{4, 0}},
 		} {
 			id := newID()
 			exec(`INSERT INTO memories(id,couple_id,created_by,title,happened_on,place,cost,kind,idea_id,story)
@@ -135,18 +154,8 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 				id, couple, sara, m.title, day(-m.daysAgo), m.place, m.cost, m.kind, m.idea, m.story)
 			exec(`INSERT INTO memory_reactions(memory_id,user_id,rating,again,note) VALUES ($1,$2,$3,$4,''), ($1,$5,$6,$7,'')`,
 				id, sara, m.sara[0], m.sara[1], ali, m.ali[0], m.ali[1])
-			for i := 0; i < 2 && err == nil; i++ {
-				upload := newID()
-				var data []byte
-				if data, err = photo(m.colors, i); err != nil {
-					break
-				}
-				if err = os.WriteFile(filepath.Join(uploadDir, upload), data, 0o644); err != nil {
-					break
-				}
-				photos = append(photos, upload)
-				exec(`INSERT INTO uploads(id,couple_id,owner_id,mime,size) VALUES ($1,$2,$3,'image/jpeg',$4)`, upload, couple, sara, len(data))
-				exec(`INSERT INTO memory_photos(memory_id,upload_id,position) VALUES ($1,$2,$3)`, id, upload, i)
+			for i, p := range m.photos {
+				exec(`INSERT INTO memory_photos(memory_id,upload_id,position) VALUES ($1,$2,$3)`, id, upload(p, sara), i)
 			}
 		}
 
@@ -164,43 +173,11 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 		return err
 	})
 	if err != nil {
-		for _, p := range photos {
-			os.Remove(filepath.Join(uploadDir, p))
+		for _, id := range written {
+			os.Remove(filepath.Join(uploadDir, id))
 		}
 		return fmt.Errorf("seed demo: %w", err)
 	}
 	slog.Info("seeded demo couple", "sara", SaraEmail, "ali", AliEmail)
 	return nil
-}
-
-// photo renders a soft diagonal gradient with a few light circles, standing in for a real picture.
-func photo(c [2]color.RGBA, variant int) ([]byte, error) {
-	const w, h = 960, 640
-	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	type circle struct{ x, y, r float64 }
-	circles := []circle{{0.25, 0.35, 120}, {0.7, 0.6, 170}, {0.85, 0.2, 70}}
-	if variant == 1 {
-		circles = []circle{{0.6, 0.3, 140}, {0.2, 0.7, 110}, {0.45, 0.8, 60}}
-	}
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
-			t := (float64(x)/w + float64(y)/h) / 2
-			if variant == 1 {
-				t = 1 - t
-			}
-			r := float64(c[0].R)*(1-t) + float64(c[1].R)*t
-			g := float64(c[0].G)*(1-t) + float64(c[1].G)*t
-			b := float64(c[0].B)*(1-t) + float64(c[1].B)*t
-			for _, ci := range circles {
-				dx, dy := float64(x)-ci.x*w, float64(y)-ci.y*h
-				if dx*dx+dy*dy < ci.r*ci.r {
-					r, g, b = r+(255-r)*0.18, g+(255-g)*0.18, b+(255-b)*0.18
-				}
-			}
-			img.Set(x, y, color.RGBA{uint8(r), uint8(g), uint8(b), 255})
-		}
-	}
-	var buf bytes.Buffer
-	err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: 82})
-	return buf.Bytes(), err
 }

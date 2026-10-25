@@ -164,6 +164,8 @@ p { margin: 0; }
   height: 56px; padding: 0 22px; border-radius: 20px; z-index: 30;
   box-shadow: 0 12px 30px -8px color-mix(in srgb, var(--brand) 60%, transparent);
 }
+/* Pages with a floating action button reserve room so the last card can scroll clear of it. */
+body:has(.fab) .page { padding-bottom: calc(var(--tabbar-h) + 18px + 56px + 28px + var(--safe-b)); }
 
 /* ---------- chips & segmented ---------- */
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; scroll-snap-type: x proximity; }
@@ -241,6 +243,7 @@ p { margin: 0; }
 }
 @media (min-width: 720px) {
   .page { padding-top: 32px; }
+  body:has(.fab) .page { padding-bottom: calc(var(--tabbar-h) + 14px + 18px + 56px + 28px); }
 }
 
 /* ---------- pastel tones for icon tiles ---------- */

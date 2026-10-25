@@ -29,11 +29,13 @@ On first start, the API seeds a demo couple so every screen has something to sho
 | علی | `ali@everpair.demo` | `everpair123` |
 
 The demo couple comes with:
-- interests for both partners (shared and private), plus Sara's secret notes about Ali
+- interests for both partners (shared and private) with photos, plus Sara's secret notes about Ali
 - occasions and a partner birthday coming up
 - upcoming plans, including a secret one from Ali
-- four memories with photos and reactions from both partners
+- four memories, each with two photos and reactions from both partners
 - saved ideas, agreed game rewards, and two "how well do you know me?" rounds waiting for Sara's guess
+
+The demo photos are CC0 or public-domain images from Wikimedia Commons, embedded in the API binary; sources are listed in [`backend/internal/seed/photos/CREDITS.md`](backend/internal/seed/photos/CREDITS.md).
 
 Dates are relative to the day you seed, so the demo always looks current. Log in as each partner (for example, one in a private window) to see how privacy works between them.
 
