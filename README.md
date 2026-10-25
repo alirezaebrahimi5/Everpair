@@ -34,6 +34,7 @@ The demo couple comes with:
 - upcoming plans, including a secret one from Ali
 - four memories, each with two photos and reactions from both partners
 - two weeks of moods for both; today Ali shared that he's tired and stressed about a deadline, so Sara's assistant reacts to it
+- Sara tracks her cycle and shares it: today she's in her PMS window with the period due in two days, so Ali's assistant suggests her comforts (chocolate, orange juice, chocolate milk) and gentler plans
 - past surprises from each partner and a gift Sara already gave
 - saved ideas, agreed game rewards, and two "how well do you know me?" rounds waiting for Sara's guess
 
@@ -70,12 +71,13 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 | Occasions | Birthdays, anniversary and custom dates. Yearly dates repeat on the **Jalali** calendar. Home shows a countdown and offers surprise ideas. |
 | Games | "How well do you know me?" (asynchronous, scored), agreed rewards, and offline pass-and-play cards. |
 | Deep questions | 9 categories, about 50 questions. You can skip any question, save favorites, or stop the session. |
-| Daily assistant | Home opens with today's brief built from both partners' moods, occasions, plans, memories and interests. It suggests a **sentence to say to your partner** (three options, with send/copy/next), a gift, a date that fits both energy levels, a small gesture, tonight's question, a throwback memory, countdowns with prep steps, milestones, and a contextual tip. Every card says why it was chosen. |
+| Daily assistant | Home opens with today's brief built from both partners' moods, cycle (if shared), occasions, plans, memories and interests. It suggests a **sentence to say to your partner** (three options, with send/copy/next), a gift, a date that fits both energy levels, a small gesture, tonight's question, a throwback memory, countdowns with prep steps, milestones, and a contextual tip. Every card says why it was chosen. |
 | Mood tracker | One-tap daily check-in: mood, energy, stress, causes and a note. **Shared with your partner only if you turn sharing on.** Includes a two-week chart for both of you. It's a reflection tool, not a diagnosis. |
+| Cycle and PMS tracker | Offered when gender is set to female. She logs period start and end, flow, symptoms and the comforts that help her (chocolate, orange juice, chocolate milk, tea, hot-water bottle…). It predicts the next period and the PMS window, learns from her history, flags irregular cycles, and asks "did it start?" or "did it end?". **Off for her partner unless she shares**; sharing reveals only the phase and dates, never symptoms. |
 | History | Dates and surprises timeline with stats (dates, average rating, days since the last date, surprises given and received). A partner's secret plan is revealed once its day passes. Gifts stay visible only to the giver. |
 | Themes and privacy | 5 couple themes (including dark), data export, unlink, and account deletion. |
 
-Remaining phase 2/3 modules (shared habits, media library, social gallery, cycle tracking) are not built yet. The schema and suggestion engine are designed so they can be added.
+Remaining phase 2/3 modules (shared habits, media library, social gallery) are not built yet. The schema and suggestion engine are designed so they can be added.
 
 ## Everpair Pro
 

@@ -32,8 +32,8 @@ var themes = []string{"rose", "sage", "lavender", "sand", "night"}
 // partnerOf returns the other member of the user's couple, or nil when solo.
 func (s *Server) partnerOf(ctx context.Context, u *User) (*User, error) {
 	var p User
-	err := s.db.QueryRow(ctx, `SELECT id, name, avatar, birthday FROM users WHERE couple_id=$1 AND id<>$2`,
-		u.CoupleID, u.ID).Scan(&p.ID, &p.Name, &p.Avatar, &p.Birthday)
+	err := s.db.QueryRow(ctx, `SELECT id, name, avatar, birthday, gender FROM users WHERE couple_id=$1 AND id<>$2`,
+		u.CoupleID, u.ID).Scan(&p.ID, &p.Name, &p.Avatar, &p.Birthday, &p.Gender)
 	if err == pgx.ErrNoRows {
 		return nil, nil
 	}
@@ -47,8 +47,8 @@ func (s *Server) writeMe(w http.ResponseWriter, r *http.Request, userID string) 
 	ctx := r.Context()
 	var res meResponse
 	u := &res.User
-	err := s.db.QueryRow(ctx, `SELECT id, email, name, avatar, birthday, couple_id FROM users WHERE id=$1`, userID).
-		Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.Birthday, &u.CoupleID)
+	err := s.db.QueryRow(ctx, `SELECT id, email, name, avatar, birthday, gender, couple_id FROM users WHERE id=$1`, userID).
+		Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.Birthday, &u.Gender, &u.CoupleID)
 	if err != nil {
 		fail(w, err)
 		return
@@ -76,12 +76,13 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request, u *User) {
 		Name     *string
 		Avatar   *string
 		Birthday *string
+		Gender   *string
 	}
 	if err := readJSON(r, &in); err != nil {
 		fail(w, err)
 		return
 	}
-	name, avatar, birthday := u.Name, u.Avatar, u.Birthday
+	name, avatar, birthday, gender := u.Name, u.Avatar, u.Birthday, u.Gender
 	var err error
 	if in.Name != nil {
 		if name, err = clean(*in.Name, 40, "نام", true); err != nil {
@@ -101,8 +102,15 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request, u *User) {
 			return
 		}
 	}
-	if _, err := s.db.Exec(r.Context(), `UPDATE users SET name=$1, avatar=$2, birthday=$3 WHERE id=$4`,
-		name, avatar, birthday, u.ID); err != nil {
+	if in.Gender != nil {
+		if !oneOf(*in.Gender, "", "female", "male", "other") {
+			fail(w, badRequest("جنسیت نامعتبر است"))
+			return
+		}
+		gender = *in.Gender
+	}
+	if _, err := s.db.Exec(r.Context(), `UPDATE users SET name=$1, avatar=$2, birthday=$3, gender=$4 WHERE id=$5`,
+		name, avatar, birthday, gender, u.ID); err != nil {
 		fail(w, err)
 		return
 	}
@@ -300,6 +308,8 @@ func (s *Server) exportMe(w http.ResponseWriter, r *http.Request, u *User) {
 		"memories":  `SELECT row_to_json(m) FROM memories m WHERE couple_id=$1 AND $2<>''`,
 		"reactions": `SELECT row_to_json(x) FROM memory_reactions x WHERE user_id=$2 AND $1<>''`,
 		"moods":     `SELECT row_to_json(x) FROM moods x WHERE user_id=$2 AND $1<>''`,
+		"periods":   `SELECT row_to_json(x) FROM periods x WHERE user_id=$2 AND $1<>''`,
+		"cycle":     `SELECT row_to_json(x) FROM cycle_days x WHERE user_id=$2 AND $1<>''`,
 	}
 	for key, q := range queries {
 		rows, err := s.db.Query(ctx, q, u.CoupleID, u.ID)

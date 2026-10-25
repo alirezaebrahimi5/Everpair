@@ -37,6 +37,9 @@
       <h1>حال و هوا</h1>
       <p class="sub">ثبت روزانه حال، برای اینکه بیشتر هوای هم را داشته باشید</p>
     </div>
+    {#if session.me.gender === 'female' || session.partner?.gender === 'female'}
+      <a class="btn soft sm" href="/cycle"><Icon name="calendar-dots" size={16} /> تقویم چرخه</a>
+    {/if}
   </div>
 
   <div class="stack">

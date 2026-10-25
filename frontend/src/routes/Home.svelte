@@ -112,6 +112,13 @@
       <b>حال و هوا</b>
       <span class="muted small">روند حال دو هفته اخیر</span>
     </a>
+    {#if session.me.gender === 'female' || session.partner?.gender === 'female'}
+      <a href="/cycle" class="card tile tap">
+        <IconTile icon="calendar-dots" tone="rose" class="t-icon" />
+        <b>تقویم چرخه</b>
+        <span class="muted small">{session.me.gender === 'female' ? 'پریود و PMS' : `روزهای ${session.partner.name}`}</span>
+      </a>
+    {/if}
   </section>
 </div>
 

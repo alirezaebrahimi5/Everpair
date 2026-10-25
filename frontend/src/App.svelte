@@ -21,6 +21,7 @@
   import Join from './routes/Join.svelte';
   import Mood from './routes/Mood.svelte';
   import History from './routes/History.svelte';
+  import Cycle from './routes/Cycle.svelte';
 
   loadSession();
 
@@ -39,6 +40,7 @@
     ['/settings', Settings, false],
     ['/mood', Mood, false],
     ['/history', History, false],
+    ['/cycle', Cycle, false],
     ['/onboarding', Onboarding, false],
     ['/join/:code', Join, false],
   ];

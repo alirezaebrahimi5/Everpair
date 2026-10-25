@@ -115,3 +115,51 @@ export const proFeatures = [
   { feature: 'photos', icon: 'images', title: 'عکس بیشتر برای هر خاطره', text: 'تا ۳۰ عکس به‌جای ۳ عکس' },
   { feature: 'themes', icon: 'palette', title: 'همه تم‌ها', text: 'مریم‌گلی، اسطوخودوس، شنی و تم شب' },
 ];
+
+export const genders = [
+  { key: 'female', label: 'زن', icon: 'gender-female' },
+  { key: 'male', label: 'مرد', icon: 'gender-male' },
+  { key: 'other', label: 'ترجیح می‌دهم نگویم', icon: 'gender-neuter' },
+];
+
+// Comfort items she can pick; the assistant suggests these to her partner on period/PMS days.
+export const comforts = [
+  { key: 'chocolate', label: 'شکلات', icon: 'cookie' },
+  { key: 'orange_juice', label: 'آب پرتقال', icon: 'orange-slice' },
+  { key: 'choc_milk', label: 'شیرکاکائو', icon: 'coffee' },
+  { key: 'herbal_tea', label: 'دمنوش گرم', icon: 'tea-bag' },
+  { key: 'ice_cream', label: 'بستنی', icon: 'ice-cream' },
+  { key: 'hot_water_bottle', label: 'کیسه آب گرم', icon: 'thermometer-hot' },
+  { key: 'nuts', label: 'آجیل', icon: 'grains' },
+  { key: 'fruit', label: 'میوه', icon: 'cherries' },
+  { key: 'salty', label: 'خوراکی شور', icon: 'bowl-food' },
+  { key: 'coffee', label: 'قهوه', icon: 'coffee' },
+];
+export const comfortBy = Object.fromEntries(comforts.map((c) => [c.key, c]));
+
+export const cycleSymptoms = [
+  { key: 'cramps', label: 'درد و گرفتگی', icon: 'lightning' },
+  { key: 'headache', label: 'سردرد', icon: 'brain' },
+  { key: 'fatigue', label: 'خستگی', icon: 'bed' },
+  { key: 'bloating', label: 'نفخ', icon: 'drop-half' },
+  { key: 'mood_swings', label: 'نوسان حال', icon: 'smiley-melting' },
+  { key: 'cravings', label: 'هوس شیرینی', icon: 'cookie' },
+  { key: 'back_pain', label: 'کمردرد', icon: 'person' },
+  { key: 'insomnia', label: 'بی‌خوابی', icon: 'moon' },
+  { key: 'acne', label: 'جوش', icon: 'drop' },
+];
+export const symptomBy = Object.fromEntries(cycleSymptoms.map((s) => [s.key, s]));
+
+export const flows = [
+  { v: 1, label: 'کم' },
+  { v: 2, label: 'متوسط' },
+  { v: 3, label: 'زیاد' },
+];
+
+export const cyclePhases = {
+  period: { label: 'پریود', tone: 'rose', icon: 'drop' },
+  pms: { label: 'روزهای PMS', tone: 'lilac', icon: 'smiley-melting' },
+  late: { label: 'دیرکرد', tone: 'butter', icon: 'calendar-dots' },
+  normal: { label: 'روزهای عادی', tone: 'mint', icon: 'flower-lotus' },
+  unknown: { label: 'نامشخص', tone: 'brand', icon: 'calendar-dots' },
+};

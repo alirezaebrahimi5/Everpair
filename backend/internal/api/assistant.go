@@ -66,6 +66,32 @@ type brief struct {
 	usedKeys       map[string]bool
 	togetherDays   int // -1 when the anniversary is unknown
 	askedQuestions map[string]bool
+	myCycle        *CycleStatus
+	myComforts     []string
+	partnerCycle   *sharedCycle // only when she chose to share
+}
+
+// partnerSensitive reports whether the partner is in her period or PMS days.
+func (b *brief) partnerSensitive() string {
+	if pc := b.partnerCycle; pc != nil && (pc.Status.Phase == "period" || pc.Status.Phase == "pms") {
+		return pc.Status.Phase
+	}
+	return ""
+}
+
+func comfortList(keys []string, n int) (words []string, icon string) {
+	if len(keys) == 0 {
+		keys = defaultComforts
+	}
+	for _, k := range keys {
+		if w, ok := comfortWords[k]; ok && len(words) < n {
+			words = append(words, w)
+			if icon == "" {
+				icon = comfortIcons[k]
+			}
+		}
+	}
+	return words, icon
 }
 
 func hashScore(seed, key string) uint32 {
@@ -188,6 +214,16 @@ func (s *Server) buildBrief(ctx context.Context, u *User) (*brief, error) {
 		b.throwback = &pick
 	}
 
+	if cs, logs, err := s.loadCycle(ctx, u.ID); err != nil {
+		return nil, err
+	} else if cs != nil && cs.Enabled {
+		st := predictCycle(*cs, logs, b.today)
+		b.myCycle, b.myComforts = &st, cs.Comforts
+	}
+	if b.partnerCycle, err = s.partnerCycle(ctx, b.p); err != nil {
+		return nil, err
+	}
+
 	rows, err = s.db.Query(ctx, `SELECT item_key FROM assistant_log WHERE user_id=$1 AND action='used' AND created_at > now() - interval '30 days'`, u.ID)
 	if err != nil {
 		return nil, err
@@ -234,6 +270,15 @@ func (b *brief) messageContexts() [][2]string {
 		} else if e.Days == 0 && e.Kind == "holiday" {
 			out = append(out, [2]string{"holiday", "امروز " + e.Title + " است"})
 		}
+	}
+	switch b.partnerSensitive() {
+	case "period":
+		out = append(out, [2]string{"partner_period", name + " این روزها پریود است"})
+	case "pms":
+		out = append(out, [2]string{"partner_pms", name + " احتمالاً در روزهای PMS است"})
+	}
+	if mc := b.myCycle; mc != nil && (mc.Phase == "period" || mc.Phase == "pms") {
+		out = append(out, [2]string{"me_" + mc.Phase, map[string]string{"period": "روزهای پریود توست", "pms": "احتمالاً روزهای PMS توست"}[mc.Phase] + "؛ گفتنش به " + name + " کمک می‌کند"})
 	}
 	if pm := b.partnerToday; pm != nil {
 		switch {
@@ -423,6 +468,38 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 				Action: &CardAction{"دیدن برنامه", "/plan?tab=plans"}})
 		}
 
+		// Partner's cycle, only when she shares it: care suggestions and heads-ups.
+		if pc := b.partnerCycle; pc != nil {
+			st := pc.Status
+			words, icon := comfortList(pc.Comforts, 3)
+			switch st.Phase {
+			case "period", "pms":
+				title := "روزهای PMS " + b.p.Name
+				text := "ممکن است حساس‌تر یا خسته‌تر باشد. صبورتر باش و یک خوراکی موردعلاقه‌اش حالش را بهتر می‌کند: " + strings.Join(words, "، ") + "."
+				if st.Phase == "period" {
+					title = fmt.Sprintf("روز %s پریود %s", fa(st.PeriodDay), b.p.Name)
+					text = "امروز برایش بگیر: " + strings.Join(words, "، ") + ". برنامه سبک بگذار و کارهای خانه را تو انجام بده."
+				}
+				cards = append(cards, Card{Type: "care", Key: "care:" + st.Phase, Icon: icon, Tone: "rose", prio: 91,
+					Title: title, Text: text, Reason: "طبق تقویمی که " + b.p.Name + " با تو به اشتراک گذاشته",
+					Data: map[string]any{"comforts": pc.Comforts}})
+			case "normal":
+				if st.DaysToPMS >= 1 && st.DaysToPMS <= 2 {
+					cards = append(cards, Card{Type: "event", Key: "cycle:pms-soon", Icon: icon, Tone: "rose", prio: 78,
+						Title: fmt.Sprintf("روزهای PMS %s احتمالاً %s روز دیگر شروع می‌شود", b.p.Name, fa(st.DaysToPMS)),
+						Text:  "از قبل خوراکی‌های موردعلاقه‌اش را بگیر: " + strings.Join(words, "، ") + "."})
+				}
+			}
+			if st.Phase == "pms" && st.DaysToNext >= 0 && st.DaysToNext <= 3 {
+				when := "امروز"
+				if st.DaysToNext > 0 {
+					when = fa(st.DaysToNext) + " روز دیگر"
+				}
+				cards = append(cards, Card{Type: "event", Key: "cycle:period-soon", Icon: "calendar-dots", Tone: "rose", prio: 77,
+					Title: "پریود " + b.p.Name + " احتمالاً " + when, Text: "برنامه‌های این چند روز را سبک‌تر بچین."})
+			}
+		}
+
 		if b.togetherDays > 0 {
 			for _, step := range []int{100, 365} {
 				left := (step - b.togetherDays%step) % step
@@ -443,7 +520,7 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 		if items, err := s.rankSurpriseItems(r, u, b.p, 0); err == nil && len(items) > 0 {
 			best := items[0]
 			// On a hard day, a comforting small gift beats the highest-priority wish.
-			if pm := b.partnerToday; pm != nil && pm.Mood <= 2 {
+			if pm := b.partnerToday; (pm != nil && pm.Mood <= 2) || b.partnerSensitive() != "" {
 				for _, it := range items {
 					if oneOf(it.Category, "flower", "food", "cafe") {
 						best = it
@@ -476,6 +553,12 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 	case 3:
 		reason = "انرژی‌تان بالاست؛ وقت یک برنامه فعال"
 	}
+	if ph := b.partnerSensitive(); ph != "" {
+		f.energy, f.setting = 1, "home"
+		reason = map[string]string{"period": "روزهای پریود ", "pms": "روزهای PMS "}[ph] + b.p.Name + "؛ یک برنامه آرام در خانه"
+	} else if mc := b.myCycle; mc != nil && mc.Phase == "period" {
+		f.energy, f.setting, reason = 1, "home", "روزهای پریود توست؛ یک برنامه آرام در خانه"
+	}
 	if dates := sg.rank(f, b.seed); len(dates) > 0 {
 		d := dates[0]
 		title := "پیشنهاد دیت: " + d.Title
@@ -494,7 +577,7 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 
 	if b.p != nil {
 		gestures := sg.rank(filters{budget: -1, gestures: true, partner: 1}, b.seed)
-		if pm := b.partnerToday; pm != nil && pm.Mood <= 3 {
+		if pm := b.partnerToday; (pm != nil && pm.Mood <= 3) || b.partnerSensitive() != "" {
 			comfort := map[string]bool{"love-note": true, "breakfast-bed": true, "single-flower": true, "fav-snack": true, "chore-swap": true}
 			sort.SliceStable(gestures, func(i, j int) bool { return comfort[gestures[i].ID] && !comfort[gestures[j].ID] })
 		}
@@ -534,6 +617,7 @@ func (s *Server) assistantToday(w http.ResponseWriter, r *http.Request, u *User)
 			Action: &CardAction{"دیدن خاطره", "/memories/" + m.ID}})
 	}
 
+	cards = append(cards, b.myCycleCards()...)
 	cards = append(cards, b.tipCard())
 
 	// Free plan: the check-in, partner mood, one sentence, events and a tip. The rest is Pro.
@@ -624,4 +708,43 @@ func (s *Server) assistantFeedback(w http.ResponseWriter, r *http.Request, u *Us
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// myCycleCards are the user's own heads-ups: PMS or period coming, period day, late, or ended.
+func (b *brief) myCycleCards() []Card {
+	mc := b.myCycle
+	if mc == nil || mc.Phase == "unknown" {
+		return nil
+	}
+	action := &CardAction{"تقویم چرخه", "/cycle"}
+	words, icon := comfortList(b.myComforts, 2)
+	treat := "خودت را تحویل بگیر: " + strings.Join(words, " یا ") + "."
+	var out []Card
+	switch mc.Phase {
+	case "period":
+		c := Card{Type: "cycle", Key: "cycle:me-period", Icon: icon, Tone: "rose", prio: 94, Action: action,
+			Title: fmt.Sprintf("روز %s پریود", fa(mc.PeriodDay)), Text: "استراحت کافی و آب گرم یادت نرود. " + treat}
+		if mc.AskEnd {
+			c.Title += "؛ تمام شد؟"
+			c.Text = "معمولاً " + fa(mc.PeriodLen) + " روز طول می‌کشد. اگر تمام شده ثبتش کن تا پیش‌بینی بعدی دقیق‌تر شود."
+		}
+		out = append(out, c)
+	case "pms":
+		out = append(out, Card{Type: "cycle", Key: "cycle:me-pms", Icon: icon, Tone: "rose", prio: 93, Action: action,
+			Title: "احتمالاً روزهای PMS", Text: fmt.Sprintf("پریود احتمالاً %s روز دیگر شروع می‌شود. ", fa(mc.DaysToNext)) + treat})
+	case "late":
+		out = append(out, Card{Type: "cycle", Key: "cycle:me-late", Icon: "calendar-dots", Tone: "butter", prio: 93, Action: action,
+			Title: fmt.Sprintf("پریود %s روز از زمان تخمینی گذشته", fa(mc.LateDays)),
+			Text:  "اگر شروع شده، ثبتش کن. چرخه‌ها گاهی جابه‌جا می‌شوند؛ اگر نگرانی، با پزشک مشورت کن."})
+	case "normal":
+		if mc.DaysToPMS >= 1 && mc.DaysToPMS <= 2 {
+			out = append(out, Card{Type: "cycle", Key: "cycle:me-pms-soon", Icon: icon, Tone: "rose", prio: 72, Action: action,
+				Title: fmt.Sprintf("روزهای PMS احتمالاً %s روز دیگر", fa(mc.DaysToPMS)), Text: "برای این روزها برنامه سبک‌تر بچین. " + treat})
+		}
+	}
+	if mc.Irregular && mc.Phase != "period" {
+		out = append(out, Card{Type: "tip", Key: "cycle:irregular", Icon: "calendar-dots", Tone: "butter", prio: 31, Action: action,
+			Title: "چرخه‌ات این اواخر جابه‌جا شده", Text: fmt.Sprintf("پیش‌بینی‌ها حدود %s روز خطا دارند. هر شروع و پایان را ثبت کن تا دقیق‌تر شوند.", fa(mc.Range))})
+	}
+	return out
 }

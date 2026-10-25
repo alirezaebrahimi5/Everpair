@@ -28,6 +28,7 @@ type User struct {
 	Name     string `json:"name"`
 	Avatar   string `json:"avatar"`
 	Birthday Date   `json:"birthday"`
+	Gender   string `json:"gender"`
 	CoupleID string `json:"-"`
 }
 
@@ -42,10 +43,10 @@ func (s *Server) auth(h authedHandler) http.Handler {
 		}
 		var u User
 		err = s.db.QueryRow(r.Context(), `
-			SELECT u.id, u.email, u.name, u.avatar, u.birthday, u.couple_id
+			SELECT u.id, u.email, u.name, u.avatar, u.birthday, u.gender, u.couple_id
 			FROM sessions s JOIN users u ON u.id = s.user_id
 			WHERE s.token_hash = $1 AND s.expires_at > now()`, hashToken(c.Value),
-		).Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.Birthday, &u.CoupleID)
+		).Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.Birthday, &u.Gender, &u.CoupleID)
 		if err != nil {
 			s.clearCookie(w)
 			writeErr(w, http.StatusUnauthorized, "نشست شما منقضی شده، دوباره وارد شوید")

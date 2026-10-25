@@ -9,21 +9,22 @@
   import ProBadge from '../components/ProBadge.svelte';
   import { api } from '../lib/api.js';
   import { session, setSession, back, navigate, clearCache, confirmDialog, toast, toastError, applyTheme, query, invalidate, isPro, openPaywall } from '../lib/state.svelte.js';
-  import { avatars, themes } from '../lib/constants.js';
+  import { avatars, themes, genders } from '../lib/constants.js';
   import { jDate, toman } from '../lib/format.js';
 
   let name = $state(session.me.name);
   let avatar = $state(session.me.avatar);
   let birthday = $state(session.me.birthday);
+  let gender = $state(session.me.gender ?? '');
   let anniversary = $state(session.couple.anniversary);
-  const profileDirty = $derived(name !== session.me.name || avatar !== session.me.avatar || birthday !== session.me.birthday);
+  const profileDirty = $derived(name !== session.me.name || avatar !== session.me.avatar || birthday !== session.me.birthday || gender !== (session.me.gender ?? ''));
 
   let deleteOpen = $state(false);
   let password = $state('');
 
   async function saveProfile() {
     try {
-      setSession(await api.patch('/me', { name, avatar, birthday }));
+      setSession(await api.patch('/me', { name, avatar, birthday, gender }));
       toast('ذخیره شد', { type: 'success' });
     } catch (e) {
       toastError(e);
@@ -131,6 +132,17 @@
       </div>
       <label class="field"><span>نام</span><input class="input" bind:value={name} maxlength="40" /></label>
       <DateField bind:value={birthday} label="تاریخ تولد" optional past={90} future={0} />
+      <div class="field">
+        <span>جنسیت <span class="hint">(اختیاری؛ برای امکاناتی مثل تقویم چرخه)</span></span>
+        <div class="segmented">
+          {#each genders as g}
+            <button type="button" class:on={gender === g.key} onclick={() => (gender = gender === g.key ? '' : g.key)}><Icon name={g.icon} size={16} /> {g.label}</button>
+          {/each}
+        </div>
+      </div>
+      {#if gender === 'female' && session.me.gender === 'female'}
+        <a class="btn line sm" href="/cycle"><Icon name="calendar-dots" size={16} /> تقویم چرخه و PMS</a>
+      {/if}
       {#if profileDirty}<button class="btn fade-in" onclick={saveProfile}>ذخیره پروفایل</button>{/if}
     </section>
 

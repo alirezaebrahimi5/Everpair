@@ -6,12 +6,13 @@
   import InviteCard from '../components/InviteCard.svelte';
   import { api } from '../lib/api.js';
   import { session, setSession, navigate, toastError } from '../lib/state.svelte.js';
-  import { avatars, categoryBy } from '../lib/constants.js';
+  import { avatars, categoryBy, genders } from '../lib/constants.js';
   import Icon from '../components/Icon.svelte';
 
   let step = $state(0);
   let avatar = $state(session.me?.avatar || 'cat');
   let birthday = $state(session.me?.birthday || '');
+  let gender = $state(session.me?.gender || '');
   let busy = $state(false);
 
   const quick = [
@@ -34,7 +35,7 @@
   async function saveProfile() {
     busy = true;
     try {
-      setSession(await api.patch('/me', { avatar, birthday }));
+      setSession(await api.patch('/me', { avatar, birthday, gender }));
       step = 1;
     } catch (e) {
       toastError(e);
@@ -76,6 +77,14 @@
         {/each}
       </div>
       <DateField bind:value={birthday} label="تاریخ تولدت" hint="برای یادآوری به پارتنرت" optional past={90} future={0} />
+      <div class="field">
+        <span>جنسیت <span class="hint">(اختیاری؛ برای امکاناتی مثل تقویم چرخه)</span></span>
+        <div class="segmented">
+          {#each genders as g}
+            <button type="button" class:on={gender === g.key} onclick={() => (gender = gender === g.key ? '' : g.key)}><Icon name={g.icon} size={16} /> {g.label}</button>
+          {/each}
+        </div>
+      </div>
       <div class="actions">
         <button class="btn block" disabled={busy} onclick={saveProfile}>ادامه</button>
       </div>

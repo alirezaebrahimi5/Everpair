@@ -8,7 +8,7 @@
   import { api, fileUrl } from '../lib/api.js';
   import ProBadge from './ProBadge.svelte';
   import { session, query, toast, openPaywall } from '../lib/state.svelte.js';
-  import { moods } from '../lib/constants.js';
+  import { moods, comfortBy } from '../lib/constants.js';
 
   const brief = query('/assistant/today');
   const cards = $derived(brief.data?.cards ?? []);
@@ -113,6 +113,11 @@
           <b>{c.title}</b>
           {#if c.text}<p class="small ink-2 clamp-3">{c.text}</p>{/if}
           {#if c.data?.note}<p class="small quote"><Icon name="quotes" size={14} /> {c.data.note}</p>{/if}
+          {#if c.type === 'care' && c.data?.comforts?.length}
+            <div class="chips wrap">
+              {#each c.data.comforts as k}<span class="chip comfort"><Icon name={comfortBy[k]?.icon} size={14} /> {comfortBy[k]?.label}</span>{/each}
+            </div>
+          {/if}
           {#if c.reason}<span class="tag brand reason"><Icon name="sparkles" size={12} /> {c.reason}</span>{/if}
           {#if c.type === 'date' || c.action}
             <div class="row">
@@ -152,5 +157,7 @@
   .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .locked { display: flex; gap: 12px; align-items: flex-start; text-align: start; width: 100%; cursor: pointer; border: 1.5px dashed color-mix(in srgb, #b48a1c 45%, transparent); background: color-mix(in srgb, #b48a1c 6%, var(--surface)); }
   .unlock { align-self: flex-start; background: #b48a1c; color: #fff; }
+  .comfort { height: 30px; font-size: 12px; cursor: default; }
+  .item.care { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #d0646a 9%, var(--surface))); }
   .item.partner_mood { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #4a7fc0 10%, var(--surface))); }
 </style>

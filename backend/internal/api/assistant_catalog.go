@@ -28,6 +28,29 @@ var assistantMessages = map[string][]string{
 		"عاشق این حال خوبتم. بیا امشب جشنش بگیریم.",
 		"وقتی تو خوشحالی، روز منم قشنگ‌تر میشه.",
 	},
+	"partner_period": {
+		"می‌دونم این روزها اذیتی {p}؛ امروز همه‌چی با من، تو فقط استراحت کن.",
+		"برات شکلات و یه دمنوش گرم گرفتم؛ امشب فقط پتو و فیلم.",
+		"اگه حوصله نداشتی اصلاً اشکال نداره، من کنارتم.",
+		"کیسه آب گرم آماده‌ست {p}، فقط بگو کی بیارم.",
+		"امروز هر چی هوس کردی بگو، سر راه می‌گیرم.",
+	},
+	"partner_pms": {
+		"اگه این روزها زود دلخور میشی، اشکال نداره؛ من درکت می‌کنم.",
+		"{p}، هر چی دلت خواست بگو؛ امروز من در خدمتم.",
+		"امروز یه کم بیشتر هوای خودت رو داشته باش؛ منم هوات رو دارم.",
+		"یه شکلات توی کیفت گذاشتم؛ برای وقتی که لازمت شد.",
+	},
+	"me_period": {
+		"امروز روزهای سختمه؛ میشه یه کم بیشتر هوامو داشته باشی؟",
+		"میشه سر راه برام شکلات یا آب پرتقال بگیری؟ خیلی کمک می‌کنه.",
+		"امشب فقط بغل و یه فیلم آروم لازم دارم.",
+	},
+	"me_pms": {
+		"این روزها ممکنه یه کم حساس‌تر باشم؛ به دل نگیر، دوستت دارم.",
+		"اگه زود ناراحت شدم، بدون که مال این روزهاست، نه تو.",
+		"یه کم صبوری و یه شکلات، همه‌چی رو بهتر می‌کنه.",
+	},
 	"partner_work": {
 		"کار مهمه ولی تو مهم‌تری. یادت نره یه چیزی بخوری {p}.",
 		"بعد از کار بیا پیشم؛ امروز رو با یه قدم زدن تموم کنیم.",
@@ -114,6 +137,20 @@ func occasionPrep(days int) string {
 		return "از حالا یک ایده هدیه یا برنامه انتخاب کن تا عجله نکنی."
 	}
 }
+
+// Comfort items she can pick in her cycle settings, with how to say them and an icon.
+var comfortWords = map[string]string{
+	"chocolate": "شکلات", "orange_juice": "آب پرتقال", "choc_milk": "شیرکاکائو", "herbal_tea": "دمنوش گرم",
+	"ice_cream": "بستنی", "hot_water_bottle": "کیسه آب گرم", "nuts": "آجیل", "fruit": "میوه", "salty": "خوراکی شور", "coffee": "قهوه",
+}
+
+var comfortIcons = map[string]string{
+	"chocolate": "cookie", "orange_juice": "orange-slice", "choc_milk": "coffee", "herbal_tea": "tea-bag", "ice_cream": "ice-cream",
+	"hot_water_bottle": "thermometer-hot", "nuts": "grains", "fruit": "cherries", "salty": "bowl-food", "coffee": "coffee",
+}
+
+// Used when she has not picked her own comforts yet.
+var defaultComforts = []string{"chocolate", "orange_juice", "choc_milk"}
 
 var moodWords = map[int]string{1: "حال خوبی ندارد", 2: "حالش چندان خوب نیست", 3: "حالش معمولی است", 4: "حالش خوب است", 5: "حالش عالی است"}
 

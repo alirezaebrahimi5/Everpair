@@ -94,6 +94,13 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("POST /api/assistant/feedback", a(s.assistantFeedback))
 	mux.Handle("GET /api/history", a(s.history))
 
+	mux.Handle("GET /api/cycle", a(s.getCycle))
+	mux.Handle("PUT /api/cycle/settings", a(s.saveCycleSettings))
+	mux.Handle("POST /api/cycle/start", a(s.startPeriod))
+	mux.Handle("POST /api/cycle/end", a(s.endPeriod))
+	mux.Handle("PUT /api/cycle/today", a(s.saveCycleDay))
+	mux.Handle("DELETE /api/cycle/periods/{id}", a(s.deletePeriod))
+
 	mux.Handle("GET /api/billing", a(s.billing))
 	mux.Handle("POST /api/billing/checkout", a(s.checkout))
 	mux.Handle("POST /api/billing/cancel", a(s.cancelRenewal))

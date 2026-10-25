@@ -154,7 +154,44 @@ import i_credit_card_d from '@phosphor-icons/core/assets/duotone/credit-card-duo
 import i_circle_notch_d from '@phosphor-icons/core/assets/duotone/circle-notch-duotone.svg?raw';
 import i_receipt_d from '@phosphor-icons/core/assets/duotone/receipt-duotone.svg?raw';
 
+import i_gender_female_d from '@phosphor-icons/core/assets/duotone/gender-female-duotone.svg?raw';
+import i_gender_male_d from '@phosphor-icons/core/assets/duotone/gender-male-duotone.svg?raw';
+import i_gender_neuter_d from '@phosphor-icons/core/assets/duotone/gender-neuter-duotone.svg?raw';
+import i_orange_slice_d from '@phosphor-icons/core/assets/duotone/orange-slice-duotone.svg?raw';
+import i_ice_cream_d from '@phosphor-icons/core/assets/duotone/ice-cream-duotone.svg?raw';
+import i_tea_bag_d from '@phosphor-icons/core/assets/duotone/tea-bag-duotone.svg?raw';
+import i_thermometer_hot_d from '@phosphor-icons/core/assets/duotone/thermometer-hot-duotone.svg?raw';
+import i_grains_d from '@phosphor-icons/core/assets/duotone/grains-duotone.svg?raw';
+import i_cherries_d from '@phosphor-icons/core/assets/duotone/cherries-duotone.svg?raw';
+import i_calendar_dots_d from '@phosphor-icons/core/assets/duotone/calendar-dots-duotone.svg?raw';
+import i_drop_half_d from '@phosphor-icons/core/assets/duotone/drop-half-duotone.svg?raw';
+import i_bandaids_d from '@phosphor-icons/core/assets/duotone/bandaids-duotone.svg?raw';
+import i_brain_d from '@phosphor-icons/core/assets/duotone/brain-duotone.svg?raw';
+import i_smiley_melting_d from '@phosphor-icons/core/assets/duotone/smiley-melting-duotone.svg?raw';
+import i_moon_d from '@phosphor-icons/core/assets/duotone/moon-duotone.svg?raw';
+import i_person_d from '@phosphor-icons/core/assets/duotone/person-duotone.svg?raw';
+import i_bell_ringing_d from '@phosphor-icons/core/assets/duotone/bell-ringing-duotone.svg?raw';
+import i_info_d from '@phosphor-icons/core/assets/duotone/info-duotone.svg?raw';
+
 export const icons = {
+  'gender-female': { duotone: i_gender_female_d },
+  'gender-male': { duotone: i_gender_male_d },
+  'gender-neuter': { duotone: i_gender_neuter_d },
+  'orange-slice': { duotone: i_orange_slice_d },
+  'ice-cream': { duotone: i_ice_cream_d },
+  'tea-bag': { duotone: i_tea_bag_d },
+  'thermometer-hot': { duotone: i_thermometer_hot_d },
+  'grains': { duotone: i_grains_d },
+  'cherries': { duotone: i_cherries_d },
+  'calendar-dots': { duotone: i_calendar_dots_d },
+  'drop-half': { duotone: i_drop_half_d },
+  'bandaids': { duotone: i_bandaids_d },
+  'brain': { duotone: i_brain_d },
+  'smiley-melting': { duotone: i_smiley_melting_d },
+  'moon': { duotone: i_moon_d },
+  'person': { duotone: i_person_d },
+  'bell-ringing': { duotone: i_bell_ringing_d },
+  'info': { duotone: i_info_d },
   'crown-simple': { duotone: i_crown_simple_d, fill: i_crown_simple_f },
   'credit-card': { duotone: i_credit_card_d },
   'circle-notch': { duotone: i_circle_notch_d },
