@@ -173,7 +173,22 @@ import i_person_d from '@phosphor-icons/core/assets/duotone/person-duotone.svg?r
 import i_bell_ringing_d from '@phosphor-icons/core/assets/duotone/bell-ringing-duotone.svg?raw';
 import i_info_d from '@phosphor-icons/core/assets/duotone/info-duotone.svg?raw';
 
+import i_jar_d from '@phosphor-icons/core/assets/duotone/jar-duotone.svg?raw';
+import i_shower_d from '@phosphor-icons/core/assets/duotone/shower-duotone.svg?raw';
+import i_pill_d from '@phosphor-icons/core/assets/duotone/pill-duotone.svg?raw';
+import i_pizza_d from '@phosphor-icons/core/assets/duotone/pizza-duotone.svg?raw';
+import i_bread_d from '@phosphor-icons/core/assets/duotone/bread-duotone.svg?raw';
+import i_orange_d from '@phosphor-icons/core/assets/duotone/orange-duotone.svg?raw';
+import i_person_simple_walk_d from '@phosphor-icons/core/assets/duotone/person-simple-walk-duotone.svg?raw';
+
 export const icons = {
+  'jar': { duotone: i_jar_d },
+  'shower': { duotone: i_shower_d },
+  'pill': { duotone: i_pill_d },
+  'pizza': { duotone: i_pizza_d },
+  'bread': { duotone: i_bread_d },
+  'orange': { duotone: i_orange_d },
+  'person-simple-walk': { duotone: i_person_simple_walk_d },
   'gender-female': { duotone: i_gender_female_d },
   'gender-male': { duotone: i_gender_male_d },
   'gender-neuter': { duotone: i_gender_neuter_d },

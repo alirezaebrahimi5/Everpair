@@ -221,7 +221,7 @@ func clean(s string, max int, field string, required bool) (string, error) {
 		return "", badRequest(field + " را وارد کنید")
 	}
 	if utf8.RuneCountInString(s) > max {
-		return "", badRequest(fmt.Sprintf("%s حداکثر %d کاراکتر است", field, max))
+		return "", badRequest(fmt.Sprintf("%s حداکثر %s کاراکتر است", field, fa(max)))
 	}
 	return s, nil
 }

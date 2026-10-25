@@ -8,7 +8,7 @@
   import { api, fileUrl } from '../lib/api.js';
   import ProBadge from './ProBadge.svelte';
   import { session, query, toast, openPaywall } from '../lib/state.svelte.js';
-  import { moods, comfortBy } from '../lib/constants.js';
+  import { moods, comfortLabel, comfortIcon } from '../lib/constants.js';
 
   const brief = query('/assistant/today');
   const cards = $derived(brief.data?.cards ?? []);
@@ -115,7 +115,7 @@
           {#if c.data?.note}<p class="small quote"><Icon name="quotes" size={14} /> {c.data.note}</p>{/if}
           {#if c.type === 'care' && c.data?.comforts?.length}
             <div class="chips wrap">
-              {#each c.data.comforts as k}<span class="chip comfort"><Icon name={comfortBy[k]?.icon} size={14} /> {comfortBy[k]?.label}</span>{/each}
+              {#each c.data.comforts as k}<span class="chip comfort"><Icon name={comfortIcon(k)} size={14} /> {comfortLabel(k)}</span>{/each}
             </div>
           {/if}
           {#if c.reason}<span class="tag brand reason"><Icon name="sparkles" size={12} /> {c.reason}</span>{/if}

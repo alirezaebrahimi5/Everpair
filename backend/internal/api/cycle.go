@@ -8,7 +8,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var cycleComforts = []string{"chocolate", "orange_juice", "choc_milk", "herbal_tea", "ice_cream", "hot_water_bottle", "nuts", "fruit", "salty", "coffee"}
 var cycleSymptoms = []string{"cramps", "headache", "fatigue", "bloating", "mood_swings", "cravings", "back_pain", "insomnia", "acne"}
 
 // loadCycle returns the user's settings (nil when she never set tracking up) and her period logs, newest first.
@@ -65,7 +64,7 @@ func (s *Server) getCycle(w http.ResponseWriter, r *http.Request, u *User) {
 		fail(w, err)
 		return
 	}
-	out := map[string]any{"setup": cs != nil, "comfort_options": cycleComforts, "symptom_options": cycleSymptoms}
+	out := map[string]any{"setup": cs != nil, "symptom_options": cycleSymptoms}
 	if cs != nil {
 		rows, err := s.db.Query(ctx, `SELECT day, flow, symptoms FROM cycle_days WHERE user_id=$1 AND day >= $2 ORDER BY day DESC`,
 			u.ID, today().AddDate(0, 0, -13))
@@ -104,13 +103,12 @@ func (s *Server) saveCycleSettings(w http.ResponseWriter, r *http.Request, u *Us
 		fail(w, err)
 		return
 	}
-	comforts := []string{}
-	for _, c := range in.Comforts {
-		if oneOf(c, cycleComforts...) {
-			comforts = append(comforts, c)
-		}
+	comforts, err := cleanComforts(in.Comforts)
+	if err != nil {
+		fail(w, err)
+		return
 	}
-	_, err := s.db.Exec(r.Context(), `
+	_, err = s.db.Exec(r.Context(), `
 		INSERT INTO cycle_settings(user_id, enabled, cycle_len, period_len, pms_days, share, comforts)
 		VALUES ($1,$2,$3,$4,$5,$6,$7)
 		ON CONFLICT (user_id) DO UPDATE SET enabled=EXCLUDED.enabled, cycle_len=EXCLUDED.cycle_len, period_len=EXCLUDED.period_len,
@@ -230,4 +228,26 @@ func (s *Server) saveCycleDay(w http.ResponseWriter, r *http.Request, u *User) {
 		return
 	}
 	s.getCycle(w, r, u)
+}
+
+// cleanComforts keeps known catalog keys and her own short free-text items, without duplicates.
+func cleanComforts(in []string) ([]string, error) {
+	out, seen := []string{}, map[string]bool{}
+	for _, c := range in {
+		if _, known := comfortWords[c]; !known {
+			var err error
+			if c, err = clean(c, 30, "مورد دلخواه", false); err != nil {
+				return nil, err
+			}
+		}
+		if c == "" || seen[c] {
+			continue
+		}
+		if len(out) == 24 {
+			return nil, badRequest("حداکثر ۲۴ مورد را می‌توانی انتخاب کنی")
+		}
+		seen[c] = true
+		out = append(out, c)
+	}
+	return out, nil
 }

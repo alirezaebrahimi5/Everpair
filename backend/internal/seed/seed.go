@@ -180,7 +180,7 @@ func Demo(ctx context.Context, pool *pgxpool.Pool, uploadDir string) error {
 		// Sara tracks her cycle and shares it with Ali. Her cycles average 29 days, so today
 		// she is in her PMS window with the next period due in two days.
 		exec(`INSERT INTO cycle_settings(user_id, cycle_len, period_len, pms_days, share, comforts)
-			VALUES ($1, 29, 5, 5, true, '{chocolate,orange_juice,choc_milk,hot_water_bottle}')`, sara)
+			VALUES ($1, 29, 5, 5, true, '{chocolate,orange_juice,choc_milk,hot_water_bottle,herbal_tea,چای نبات}')`, sara)
 		for _, start := range []int{-27, -56, -85, -115} {
 			exec(`INSERT INTO periods(id, user_id, start_day, end_day) VALUES ($1,$2,$3,$4)`, newID(), sara, day(start), day(start+4))
 		}

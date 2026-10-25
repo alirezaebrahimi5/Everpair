@@ -84,12 +84,20 @@ func comfortList(keys []string, n int) (words []string, icon string) {
 		keys = defaultComforts
 	}
 	for _, k := range keys {
-		if w, ok := comfortWords[k]; ok && len(words) < n {
-			words = append(words, w)
-			if icon == "" {
-				icon = comfortIcons[k]
-			}
+		if len(words) == n {
+			break
 		}
+		w, ok := comfortWords[k]
+		if !ok {
+			w = k // her own item, as she wrote it
+		}
+		words = append(words, w)
+		if icon == "" {
+			icon = comfortIcons[k]
+		}
+	}
+	if icon == "" {
+		icon = "heart"
 	}
 	return words, icon
 }

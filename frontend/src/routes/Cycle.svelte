@@ -6,9 +6,10 @@
   import Sheet from '../components/Sheet.svelte';
   import DateField from '../components/DateField.svelte';
   import Empty from '../components/Empty.svelte';
+  import ComfortPicker from '../components/ComfortPicker.svelte';
   import { api } from '../lib/api.js';
   import { session, query, back, invalidate, confirmDialog, toast, toastError } from '../lib/state.svelte.js';
-  import { comforts, comfortBy, cycleSymptoms, flows, cyclePhases } from '../lib/constants.js';
+  import { comfortLabel, comfortIcon, cycleSymptoms, flows, cyclePhases } from '../lib/constants.js';
   import { jDate, fa, relDays, daysBetween } from '../lib/format.js';
   import { todayIso } from '../lib/jalali.js';
 
@@ -133,12 +134,8 @@
           </div>
           <p class="tiny muted">اگر مطمئن نیستی همین مقادیر را بگذار؛ بعد از چند ثبت، خودش یاد می‌گیرد.</p>
           <div class="field">
-            <span>این روزها چه چیزی حالت را بهتر می‌کند؟</span>
-            <div class="chips wrap">
-              {#each comforts as c}
-                <button type="button" class="chip" class:on={setup.comforts.includes(c.key)} onclick={() => (setup.comforts = toggle(setup.comforts, c.key))}><Icon name={c.icon} size={15} /> {c.label}</button>
-              {/each}
-            </div>
+            <span>این روزها چه چیزی حالت را بهتر می‌کند؟ <span class="hint">(هر چند تا که دوست داری)</span></span>
+            <ComfortPicker bind:value={setup.comforts} />
           </div>
           {#if session.partner}
             <label class="switch-row card tinted">
@@ -265,7 +262,7 @@
           {#if d.partner.comforts?.length}
             <span class="small bold">چیزهایی که این روزها حالش را خوب می‌کند:</span>
             <div class="chips wrap">
-              {#each d.partner.comforts as k}<span class="chip"><Icon name={comfortBy[k]?.icon} size={15} /> {comfortBy[k]?.label}</span>{/each}
+              {#each d.partner.comforts as k}<span class="chip"><Icon name={comfortIcon(k)} size={15} /> {comfortLabel(k)}</span>{/each}
             </div>
           {/if}
         </section>
@@ -302,12 +299,8 @@
       </div>
       <p class="tiny muted">وقتی چند پریود ثبت کرده باشی، طول چرخه و پریود از ثبت‌هایت محاسبه می‌شود.</p>
       <div class="field">
-        <span>چیزهایی که حالت را بهتر می‌کند</span>
-        <div class="chips wrap">
-          {#each comforts as c}
-            <button type="button" class="chip" class:on={edit.comforts.includes(c.key)} onclick={() => (edit.comforts = toggle(edit.comforts, c.key))}><Icon name={c.icon} size={15} /> {c.label}</button>
-          {/each}
-        </div>
+        <span>چیزهایی که حالت را بهتر می‌کند <span class="hint">({session.partner ? `${session.partner.name} همین‌ها را پیشنهاد می‌گیرد` : 'برای پیشنهادهای این روزها'})</span></span>
+        <ComfortPicker bind:value={edit.comforts} />
       </div>
       {#if session.partner}
         <label class="switch-row card tinted">
@@ -341,9 +334,10 @@
   .info b { font-size: 16px; }
   .notice { display: flex; gap: 8px; align-items: flex-start; }
   .notice :global(svg) { flex: none; margin-top: 2px; color: var(--brand); }
-  .steppers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stepper { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; background: var(--surface-2); }
-  .stepper b { min-width: 28px; text-align: center; font-size: 18px; }
-  .stepper .icon-btn { font-size: 18px; font-weight: 800; }
+  .steppers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stepper { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; background: var(--surface-2); min-width: 0; }
+  .stepper .row { gap: 4px; }
+  .stepper b { min-width: 24px; text-align: center; font-size: 18px; }
+  .stepper .icon-btn { width: 30px; height: 30px; border-radius: 10px; font-size: 18px; font-weight: 800; }
   .partner { background: linear-gradient(135deg, var(--surface), color-mix(in srgb, #d0646a 8%, var(--surface))); }
 </style>

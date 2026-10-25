@@ -122,20 +122,79 @@ export const genders = [
   { key: 'other', label: 'ترجیح می‌دهم نگویم', icon: 'gender-neuter' },
 ];
 
-// Comfort items she can pick; the assistant suggests these to her partner on period/PMS days.
-export const comforts = [
-  { key: 'chocolate', label: 'شکلات', icon: 'cookie' },
-  { key: 'orange_juice', label: 'آب پرتقال', icon: 'orange-slice' },
-  { key: 'choc_milk', label: 'شیرکاکائو', icon: 'coffee' },
-  { key: 'herbal_tea', label: 'دمنوش گرم', icon: 'tea-bag' },
-  { key: 'ice_cream', label: 'بستنی', icon: 'ice-cream' },
-  { key: 'hot_water_bottle', label: 'کیسه آب گرم', icon: 'thermometer-hot' },
-  { key: 'nuts', label: 'آجیل', icon: 'grains' },
-  { key: 'fruit', label: 'میوه', icon: 'cherries' },
-  { key: 'salty', label: 'خوراکی شور', icon: 'bowl-food' },
-  { key: 'coffee', label: 'قهوه', icon: 'coffee' },
+// Comfort items she can pick, grouped; the assistant suggests these to her partner on period/PMS
+// days. She can also add her own items as free text (stored as written).
+export const comfortGroups = [
+  {
+    title: 'خوراکی شیرین',
+    items: [
+      { key: 'chocolate', label: 'شکلات', icon: 'cookie' },
+      { key: 'dark_chocolate', label: 'شکلات تلخ', icon: 'cookie' },
+      { key: 'ice_cream', label: 'بستنی', icon: 'ice-cream' },
+      { key: 'cake', label: 'کیک', icon: 'cake' },
+      { key: 'cookies', label: 'بیسکویت و کوکی', icon: 'cookie' },
+      { key: 'dates', label: 'خرما', icon: 'grains' },
+      { key: 'honey', label: 'عسل', icon: 'jar' },
+      { key: 'candy', label: 'پاستیل', icon: 'cookie' },
+    ],
+  },
+  {
+    title: 'نوشیدنی',
+    items: [
+      { key: 'orange_juice', label: 'آب پرتقال', icon: 'orange-slice' },
+      { key: 'choc_milk', label: 'شیرکاکائو', icon: 'coffee' },
+      { key: 'hot_chocolate', label: 'هات‌چاکلت', icon: 'coffee' },
+      { key: 'herbal_tea', label: 'دمنوش گرم', icon: 'tea-bag' },
+      { key: 'ginger_tea', label: 'چای زنجبیل', icon: 'tea-bag' },
+      { key: 'warm_milk', label: 'شیر گرم', icon: 'coffee' },
+      { key: 'coffee', label: 'قهوه', icon: 'coffee' },
+      { key: 'smoothie', label: 'اسموتی', icon: 'orange' },
+    ],
+  },
+  {
+    title: 'غذا و خوراکی',
+    items: [
+      { key: 'nuts', label: 'آجیل', icon: 'grains' },
+      { key: 'fruit', label: 'میوه', icon: 'cherries' },
+      { key: 'banana', label: 'موز', icon: 'cherries' },
+      { key: 'salty', label: 'خوراکی شور', icon: 'bowl-food' },
+      { key: 'chips', label: 'چیپس', icon: 'bowl-food' },
+      { key: 'soup', label: 'سوپ گرم', icon: 'bowl-steam' },
+      { key: 'pizza', label: 'پیتزا', icon: 'pizza' },
+      { key: 'bread', label: 'نان تازه', icon: 'bread' },
+    ],
+  },
+  {
+    title: 'استراحت و مراقبت',
+    items: [
+      { key: 'hot_water_bottle', label: 'کیسه آب گرم', icon: 'thermometer-hot' },
+      { key: 'blanket', label: 'پتو و استراحت', icon: 'bed' },
+      { key: 'massage', label: 'ماساژ کمر', icon: 'hand-heart' },
+      { key: 'warm_bath', label: 'دوش آب گرم', icon: 'shower' },
+      { key: 'nap', label: 'خواب کافی', icon: 'moon-stars' },
+      { key: 'painkiller', label: 'مسکن در دسترس', icon: 'pill' },
+    ],
+  },
+  {
+    title: 'توجه و همراهی',
+    items: [
+      { key: 'hug', label: 'بغل', icon: 'heart' },
+      { key: 'flowers', label: 'گل', icon: 'flower-tulip' },
+      { key: 'movie', label: 'فیلم دونفره', icon: 'film-slate' },
+      { key: 'talk', label: 'حرف زدن و درددل', icon: 'chats-circle' },
+      { key: 'quiet_time', label: 'تنهایی و سکوت', icon: 'moon' },
+      { key: 'walk', label: 'قدم زدن آرام', icon: 'person-simple-walk' },
+      { key: 'music', label: 'موسیقی آرام', icon: 'music-notes' },
+      { key: 'book', label: 'کتاب', icon: 'book-open' },
+      { key: 'chores_help', label: 'کمک در کارهای خانه', icon: 'broom' },
+    ],
+  },
 ];
+export const comforts = comfortGroups.flatMap((g) => g.items);
 export const comfortBy = Object.fromEntries(comforts.map((c) => [c.key, c]));
+// Her own items are not in the catalog; show them as written with a heart.
+export const comfortLabel = (k) => comfortBy[k]?.label ?? k;
+export const comfortIcon = (k) => comfortBy[k]?.icon ?? 'heart';
 
 export const cycleSymptoms = [
   { key: 'cramps', label: 'درد و گرفتگی', icon: 'lightning' },
