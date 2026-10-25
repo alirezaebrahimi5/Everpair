@@ -1,3 +1,22 @@
+<script module>
+  // Open sheets, oldest first. Page scroll stays locked while any sheet is open, and only
+  // the top sheet reacts to Escape, so stacked sheets (e.g. the Pro sheet over a form) work.
+  const openSheets = [];
+
+  function push(id) {
+    openSheets.push(id);
+    document.body.style.overflow = 'hidden';
+  }
+
+  function remove(id) {
+    const i = openSheets.indexOf(id);
+    if (i >= 0) openSheets.splice(i, 1);
+    if (!openSheets.length) document.body.style.overflow = '';
+  }
+
+  const isTop = (id) => openSheets.at(-1) === id;
+</script>
+
 <script>
   // Bottom sheet on phones, centered dialog on wide screens. Swipe down or tap outside to close.
   import Icon from './Icon.svelte';
@@ -13,15 +32,16 @@
     onclose?.();
   }
 
+  const id = Symbol('sheet');
+
   $effect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && close();
+    push(id);
+    const onKey = (e) => e.key === 'Escape' && isTop(id) && close();
     window.addEventListener('keydown', onKey);
     queueMicrotask(() => panel?.querySelector('[autofocus], input, textarea, button:not(.close)')?.focus?.({ preventScroll: true }));
     return () => {
-      document.body.style.overflow = prev;
+      remove(id);
       window.removeEventListener('keydown', onKey);
     };
   });
