@@ -12,6 +12,7 @@ import (
 
 	"everpair/internal/api"
 	"everpair/internal/db"
+	"everpair/internal/seed"
 )
 
 func main() {
@@ -36,6 +37,13 @@ func main() {
 	if err := os.MkdirAll(uploadDir, 0o755); err != nil {
 		slog.Error("upload dir", "err", err)
 		os.Exit(1)
+	}
+
+	if os.Getenv("SEED_DEMO") == "true" {
+		if err := seed.Demo(ctx, pool, uploadDir); err != nil {
+			slog.Error("seed", "err", err)
+			os.Exit(1)
+		}
 	}
 
 	srv := &http.Server{

@@ -19,6 +19,26 @@ Then open **http://localhost:8080**. Sign up, then send the invite link (or 6-ch
 
 Data lives in the `pgdata` and `uploads` Docker volumes.
 
+## Demo accounts
+
+On first start, the API seeds a demo couple so every screen has something to show:
+
+| Who | Email | Password |
+|---|---|---|
+| سارا | `sara@everpair.demo` | `everpair123` |
+| علی | `ali@everpair.demo` | `everpair123` |
+
+The demo couple comes with:
+- interests for both partners (shared and private), plus Sara's secret notes about Ali
+- occasions and a partner birthday coming up
+- upcoming plans, including a secret one from Ali
+- four memories with photos and reactions from both partners
+- saved ideas, agreed game rewards, and two "how well do you know me?" rounds waiting for Sara's guess
+
+Dates are relative to the day you seed, so the demo always looks current. Log in as each partner (for example, one in a private window) to see how privacy works between them.
+
+Seeding runs only when the demo accounts don't exist yet. To start over with fresh demo data, run `docker compose down -v && docker compose up -d`. To turn it off (do this in production), set `SEED_DEMO=false` in `.env`.
+
 ## Develop locally
 
 ```bash
@@ -60,7 +80,7 @@ Phase 2/3 modules (mood tracker, habits, media library, social gallery, cycle tr
 ## Layout
 
 ```
-backend/   Go API (cmd/server, internal/api, internal/db/migrations)
+backend/   Go API (cmd/server, internal/api, internal/db/migrations, internal/seed)
 frontend/  Svelte app (src/routes, src/components, src/lib), nginx.conf
 docker-compose.yml
 ```
