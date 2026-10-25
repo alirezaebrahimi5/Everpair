@@ -10,7 +10,7 @@
   import { toman, jDate } from '../lib/format.js';
 
   const plans = [
-    { id: 'yearly', title: 'سالانه', price: 990_000, monthly: 82_500, badge: '۴۵٪ صرفه‌جویی' },
+    { id: 'yearly', title: 'سالانه', price: 1_430_000, monthly: 119_000, badge: '۲۰٪ صرفه‌جویی' },
     { id: 'monthly', title: 'ماهانه', price: 149_000, monthly: 149_000 },
   ];
 

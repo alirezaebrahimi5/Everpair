@@ -23,7 +23,7 @@ type PlanOffer struct {
 
 var planOffers = []PlanOffer{
 	{ID: "monthly", Title: "ماهانه", Price: 149_000, Months: 1, Monthly: 149_000},
-	{ID: "yearly", Title: "سالانه", Price: 990_000, Months: 12, Monthly: 82_500, Badge: "۴۵٪ صرفه‌جویی"},
+	{ID: "yearly", Title: "سالانه", Price: 1_430_000, Months: 12, Monthly: 119_000, Badge: "۲۰٪ صرفه‌جویی"},
 }
 
 // Free plan limits; Pro is unlimited. Interests count per person, the rest per couple.

@@ -100,7 +100,7 @@ One subscription per couple: whichever partner buys it, both get Pro.
 | Photos per memory | 3 | 30 |
 | Themes | Rose | All 5 |
 
-Plans: monthly 149,000 toman, yearly 990,000 toman (about 45% cheaper).
+Plans: monthly 149,000 toman, yearly 1,430,000 toman (20% cheaper than 12 months).
 
 Free users see a small usage counter (for example «۹ از ۳۰») that opens the upgrade sheet. Limits are enforced by the API: a locked request returns HTTP 402 with `code: "pro_required:<feature>"`, and the app opens the upgrade sheet for that feature.
 
