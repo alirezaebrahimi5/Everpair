@@ -1,5 +1,5 @@
 // Everpair service worker: app shell is cache-first, API is always network.
-const CACHE = 'everpair-v1';
+const CACHE = 'everpair-v2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon-192.png'])));

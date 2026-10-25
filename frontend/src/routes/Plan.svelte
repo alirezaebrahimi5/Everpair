@@ -13,6 +13,7 @@
   import { todayIso } from '../lib/jalali.js';
   import { upcoming } from '../lib/occasions.js';
   import IconTile from '../components/IconTile.svelte';
+  import Fab from '../components/Fab.svelte';
 
   const tabs = [
     { key: 'ideas', label: 'ایده‌ها' },
@@ -228,9 +229,9 @@
 </div>
 
 {#if tab !== 'ideas'}
-  <button class="btn fab" onclick={() => (tab === 'plans' ? newPlan() : newOccasion())}>
+  <Fab onclick={() => (tab === 'plans' ? newPlan() : newOccasion())}>
     <Icon name="plus" size={20} /> {tab === 'plans' ? 'برنامه جدید' : 'مناسبت'}
-  </button>
+  </Fab>
 {/if}
 
 <PlanForm bind:open={planOpen} idea={planIdea} plan={planEditing} onsaved={() => tab === 'ideas' && toast('در تب برنامه‌ها ببینید', { action: { label: 'برو', run: () => setTab('plans') } })} />

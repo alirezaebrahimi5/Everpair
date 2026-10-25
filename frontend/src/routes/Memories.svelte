@@ -7,6 +7,7 @@
   import { jDate, jMonthYear, fa } from '../lib/format.js';
   import { kinds } from '../lib/constants.js';
   import Pips from '../components/Pips.svelte';
+  import Fab from '../components/Fab.svelte';
 
   const list = query('/memories');
   let view = $state('timeline');
@@ -93,7 +94,7 @@
   {/if}
 </div>
 
-<button class="btn fab" onclick={() => (formOpen = true)}><Icon name="plus" size={20} /> خاطره</button>
+<Fab onclick={() => (formOpen = true)}><Icon name="plus" size={20} /> خاطره</Fab>
 <MemoryForm bind:open={formOpen} />
 
 <style>

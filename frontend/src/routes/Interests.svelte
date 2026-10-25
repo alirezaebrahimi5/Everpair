@@ -9,6 +9,7 @@
   import { toman, timeAgo } from '../lib/format.js';
   import IconTile from '../components/IconTile.svelte';
   import Pips from '../components/Pips.svelte';
+  import Fab from '../components/Fab.svelte';
 
   let tab = $state(route.query.get('tab') === 'partner' && session.partner ? 'partner' : 'me');
   let cat = $state('');
@@ -146,7 +147,7 @@
 </div>
 
 {#if tab === 'me' || session.partner}
-  <button class="btn fab" onclick={add}><Icon name="plus" size={20} /> {tab === 'me' ? 'افزودن' : 'یادداشت'}</button>
+  <Fab onclick={add}><Icon name="plus" size={20} /> {tab === 'me' ? 'افزودن' : 'یادداشت'}</Fab>
 {/if}
 
 <InterestForm bind:open={formOpen} subject={tab} item={editing} category={cat} />
